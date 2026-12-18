@@ -1,10 +1,12 @@
 # Drift · 漂流相机在线管理系统
 
+**[在线使用 →](https://juzipiqaq.github.io/Drifting-Camera-OS/)** · [下载离线版](https://github.com/juzipiqaq/Drifting-Camera-OS/releases/latest) · [更新记录](CHANGELOG.md)
+
 **V0.0.7** · 中文界面 · 本地优先 · 无需后端
 
 Drift 为一次性胶片相机的多人接力拍摄活动设计。从建立季度项目、分配相机，到记录寄送、冲扫、费用与发布，团队可以在浏览器里管理同一份工程。
 
-[更新记录](CHANGELOG.md) · [发布前检查](docs/RELEASE.md)
+> 在线版和离线版不自动同步。切换前请先导出加密的 `.drift` 工程，再在目标浏览器中导入。
 
 ## 本地使用
 
