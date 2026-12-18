@@ -1,4 +1,4 @@
-# Drift · 漂流相机在线管理系统
+# Drifting Camera OS 漂流相机在线管理系统
 
 **[在线使用 →](https://juzipiqaq.github.io/Drifting-Camera-OS/)** 
 
