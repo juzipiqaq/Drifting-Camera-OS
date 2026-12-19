@@ -1,18 +1,21 @@
 if(parent!==window){
  window.addEventListener('message',e=>{
-  if(e.source!==parent||e.data!=='connect052'||!e.ports[0]||cloudPort)return
+  if(e.source!==parent||e.data!=='connect053'||!e.ports[0]||cloudPort)return
   cloudPort=e.ports[0]
   cloudPort.onmessage=({data})=>{
-   if(!confirm('用云端版本替换当前草稿和未提交的表单？需要保留时请先取消并导出。'))return cloudPort.postMessage('cancel')
+   if(data==='export')return backup()
+   if(data==='blank')return clearAll()
+   if(data==='saved'){manualOnly=false;return}
+   if(!data.initial&&!confirm('用选定版本替换当前草稿和未提交的表单？需要保留时请先取消并导出。'))return cloudPort.postMessage('cancel')
    const old=db
    try{
-    db=data?JSON.parse(data):fresh()
+    db=data.payload?JSON.parse(data.payload):fresh()
     D.close();pid=null;scope='*';groupFilter='all';go(0)
     storage.setItem(key,JSON.stringify(db))
-    cloudPort.postMessage('loaded')
+    manualOnly=!!data.restore;cloudPort.postMessage('loaded')
    }catch{db=old;render();cloudPort.postMessage('failed')}
   }
   cloudPort.postMessage('ready')
  })
- parent.postMessage('ready052','*')
+ parent.postMessage('ready053','*')
 }

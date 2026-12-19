@@ -2,7 +2,7 @@ function save() {
   for(const m of db.m)if(!m.deleted&&participated(m))m.everJoined=true;db.rev++;
   try {
     storage.setItem(key, JSON.stringify(db));
-    cloudPort?.postMessage({draft:JSON.stringify(db)});
+    cloudPort?.postMessage({draft:JSON.stringify(db),manualOnly});
   } catch {
     alert("临时保存失败，请导出测试工程。");
   }

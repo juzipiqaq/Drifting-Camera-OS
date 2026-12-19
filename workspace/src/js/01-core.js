@@ -1,4 +1,4 @@
-let cloudPort=null;
+let manualOnly=false,cloudPort=null;
 const simplePlaces={韩国:[128,36],泰国:[101,15],越南:[108,16],马来西亚:[102,4],印度尼西亚:[110,-7],菲律宾:[121,15],柬埔寨:[105,12],老挝:[103,19],缅甸:[96,21],文莱:[114.7,4.5],东帝汶:[126,-8.8],澳大利亚:[134,-25],新西兰:[175,-39],马尔代夫:[73.5,4.2],斯里兰卡:[80.7,7.8],阿联酋:[54,24]};for(const [k,[x,y]] of Object.entries(simplePlaces))cities[k]=[(x-73)*10,(54-y)*12,k];function simple(k){return Object.hasOwn(simplePlaces,k)}
 const $ = (s) => document.querySelector(s),
   D = $("dialog"),

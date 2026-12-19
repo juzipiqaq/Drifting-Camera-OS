@@ -1,6 +1,6 @@
 {
   "name": "drift-cloud",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "description": "",
   "scripts": {
     "build": "python3 workspace/scripts/build.py && esbuild client.js --bundle --minify --legal-comments=inline --outfile=public/app.js"

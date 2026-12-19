@@ -110,7 +110,7 @@ async function restore(input) {
         )
       )
         return false;
-      detail=false;migrateSpecial(a);db = a;
+      detail=false;migrateSpecial(a);manualOnly=true;db = a;
       pid = null;
       page = 0;
       filter = "";

@@ -1,6 +1,14 @@
 rules_version = '2';
 service cloud.firestore {
  match /databases/{database}/documents {
+  function slot(v) { return ['a','b','c','d','e'][v % 5]; }
+  match /betaHistory/{id} {
+   allow get: if tester() && id in ['a','b','c','d','e'];
+   allow create, update: if tester()
+     && id == slot(request.resource.data.version)
+     && request.resource.data == get(/databases/$(database)/documents/betaWorkspaces/shared).data
+     && getAfter(/databases/$(database)/documents/betaWorkspaces/shared).data.version == request.resource.data.version + 1;
+  }
   match /betaWorkspaces/shared {
    function valid() {
     let d = request.resource.data;
@@ -11,7 +19,8 @@ service cloud.firestore {
    }
    allow get: if tester();
    allow create: if valid() && request.resource.data.version == 1;
-   allow update: if valid() && request.resource.data.version == resource.data.version + 1;
+   allow update: if valid() && request.resource.data.version == resource.data.version + 1
+     && getAfter(/databases/$(database)/documents/betaHistory/$(slot(resource.data.version))).data == resource.data;
   }
   function tester() {
    return request.auth != null && exists(/databases/$(database)/documents/testers/$(request.auth.uid));

@@ -118,5 +118,5 @@ function updateCityCode(manual=false){
 function clearAll(){
  D.innerHTML='<h2>新建空白工作区？</h2><p>将清空当前设备上的 '+db.p.length+' 个项目、'+db.m.filter(m=>!m.deleted).length+' 位成员与 '+db.c.length+' 台相机及其关联记录。无法撤销。</p><p>建议先导出加密工程。导出不会清空工作区。</p><label class=line><input id=consent type=checkbox onchange="document.querySelector(\'#erase\').disabled=!this.checked"> 我已备份或确认不再需要这些数据</label><div class=row>'+btn('取消','D.close()')+btn('导出工程','D.close();backup()','primary')+'<button disabled id=erase class=danger onclick="resetWorkspace()">确定清空</button></div>';D.showModal()
 }
-function resetWorkspace(){if(!$('#consent')?.checked)return;D.close();db=fresh();detail=false;pid=null;groupFilter='all';scope='*';page=0;filter=search='';save()}
+function resetWorkspace(){if(!$('#consent')?.checked)return;D.close();manualOnly=true;db=fresh();detail=false;pid=null;groupFilter='all';scope='*';page=0;filter=search='';save()}
 function projectNote(p){return p.note?.trim()?'<span class=projectNote>备注：'+esc(p.note)+'</span>':''}
