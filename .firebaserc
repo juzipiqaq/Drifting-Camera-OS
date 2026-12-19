@@ -1,0 +1,14 @@
+{
+  "projects": {
+    "default": "drifting-camera-os"
+  },
+  "targets": {
+    "drifting-camera-os": {
+      "hosting": {
+        "driftingcamera": [
+          "driftingcamera"
+        ]
+      }
+    }
+  }
+}

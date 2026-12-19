@@ -1,0 +1,34 @@
+name: Firebase Hosting - cloud beta
+on:
+  push:
+    branches: [cloud-beta]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: driftingcamera-cloud-beta
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/cloud-beta' && vars.ENABLE_FIREBASE_DEPLOY == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify deployment target
+        run: |
+          python3 - <<'PY'
+          import json,pathlib
+          c=json.load(open('firebase.json'))
+          r=json.load(open('.firebaserc'))
+          assert c['hosting']['target']=='driftingcamera'
+          assert c['hosting']['public']=='public'
+          assert r['targets']['drifting-camera-os']['hosting']['driftingcamera']==['driftingcamera']
+          for f in ('index.html','workspace.html','app.js','logo.jpg'):
+              assert pathlib.Path('public',f).is_file()
+          PY
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_DRIFTING_CAMERA_OS }}
+          projectId: drifting-camera-os
+          target: driftingcamera
+          channelId: live

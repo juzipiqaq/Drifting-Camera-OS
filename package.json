@@ -1,0 +1,16 @@
+{
+  "name": "drift-cloud",
+  "version": "0.5.1",
+  "description": "",
+  "scripts": {
+    "build": "python3 workspace/scripts/build.py && esbuild client.js --bundle --minify --legal-comments=inline --outfile=public/app.js"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "module",
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "firebase": "^13.5.1"
+  },
+  "private": true
+}
