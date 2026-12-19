@@ -1,4 +1,5 @@
 function save() {
+  changed056=true;
   for(const m of db.m)if(!m.deleted&&participated(m))m.everJoined=true;db.rev++;
   try {
     storage.setItem(key, JSON.stringify(db));

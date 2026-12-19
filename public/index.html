@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>漂流相机 · V0.5.5 联网测试</title>
+<title>漂流相机 · V0.5.6 联网测试</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f5f7fa;color:#192a34;font:15px/1.6 system-ui,sans-serif}header{background:white;border-bottom:1px solid #e5e9ef;padding:16px 5%;display:flex;align-items:center;gap:10px}img{width:40px;height:40px;border-radius:50%}strong{font-size:19px}small,p{color:#607180}header small{margin-left:auto}main{max-width:540px;margin:5vh auto;padding:16px}section{border:1px solid #e1e7ef;border-radius:22px;background:white;padding:clamp(18px,5vw,32px);margin-bottom:16px}h1,h2{margin:0 0 12px;font-size:24px}h2{font-size:17px}label{display:block;margin:12px 0;font-weight:500}input,button{font:inherit;width:100%;border-radius:11px;border:1px solid #dce2ea;padding:11px 15px;background:white;color:inherit;margin-top:6px}button{cursor:pointer;font-weight:600}button:hover{border-color:#2473ec}.primary{color:white;background:#1366e9;border-color:transparent}button:disabled{opacity:.5;cursor:default}li{list-style:none;display:flex;justify-content:space-between;padding:11px 0;gap:6px;border-top:1px solid #edf1f5}ul{padding:0;margin:0}b{color:#627587;font-size:14px}b[data-ok=yes]{color:#087656}output{display:block;background:#eef5ff;border-radius:10px;padding:14px;color:#194d92;margin:12px 0;overflow-wrap:anywhere}#msg{color:#a33;overflow-wrap:anywhere}#msg:empty{display:none}#who{overflow-wrap:anywhere}button+button{margin-top:10px}
 
@@ -17,25 +17,33 @@
 .person,#panel #logRows p{padding:15px 0;border-bottom:1px solid #8599aa40;margin:0}
 .person div{flex:1;min-width:0}.person small{display:block}#who svg{vertical-align:middle;margin-right:6px}
 #panel button:hover,#theme:hover{filter:brightness(.94)}
+
+#theme{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));left:14px;z-index:20;box-shadow:0 2px 10px #21344f22;margin:0}
+#diagnostic,#viewer{padding-bottom:74px}#viewer{max-width:950px}#viewer nav{display:flex;gap:8px;overflow:auto;margin:16px 0}#viewer button{width:auto;white-space:nowrap;padding:10px 14px;margin:0}#viewer section .rail{padding:12px 0;border-top:1px solid #8799aa42}#viewer b{white-space:nowrap}
+#news,#visibility,#versions{width:min(94vw,500px);border:0;border-radius:18px;padding:22px;max-height:82dvh;color:inherit}
+#visibility input[type=checkbox]{width:auto}#options56>div{border-top:1px solid #97a2ad55;padding:12px 0}
+#news summary{cursor:pointer;padding:12px 0}#news button,#visibility form button{width:auto;margin:0;float:right}#news::backdrop,#visibility::backdrop{background:#102a4255}
+#accounts>.rail{flex-wrap:wrap}#vmenu button{text-align:left}#work output:empty{display:none}#versions button{margin-top:9px}
 </style>
-<header id="topbar"><img src="logo.jpg" alt=""><strong>漂流相机</strong><small>V0.5.5 · 在线测试</small><button id="theme" value="auto" aria-label="外观"></button></header>
-<main id="diagnostic"><section><h1>管理员登录</h1>
+<header id="topbar"><img src="logo.jpg" alt=""><strong>漂流相机</strong><small>V0.5.6 · 在线测试</small></header><button id="theme" value="auto" aria-label="外观"></button>
+<main id="diagnostic"><section><h1 id="loginTitle">账号登录</h1>
 <form id="login"><label>邮箱<input required type=email autocomplete=username id=email></label><label>密码<input required type=password id=pw autocomplete=current-password></label>
 <button class=primary disabled id=submit>登录</button><button type=button id=google disabled>使用 Google 账号登录</button></form>
-<div hidden id=work><button hidden id="manage">团队权限</button><p id=who></p><output id=result aria-live=polite>等待服务器响应</output><button id=enter class=primary disabled>进入管理工作区</button><button id=send disabled>发送测试信号</button><button id=logout>退出登录</button></div>
-<p role=alert id=msg></p><p>仅用虚构资料。进入后自动载入，提交表单 3 秒后自动同步给有权限的账号。临时草稿仅在当前标签页尝试保留，关闭前请导出。</p></section>
-<section><h2>连接状态</h2><ul><li>网站配置<b id=host>检查中</b></li><li>身份认证<b id=auth>未登录</b></li><li>数据库读取<b id=read>等待授权</b></li><li>数据库写入<b id=write>未测试</b></li><li>实时监听<b id=live>未连接</b></li></ul>
-<small>两台设备分别登录，任一端发送测试信号。另一端不刷新也收到相同测试码，才说明跨设备同步成功。</small><button onclick="location.reload()">重新检测</button></section></main>
+<div hidden id=work><button hidden id="manage">团队权限</button><p id=who></p><output id=result aria-live=polite>等待服务器响应</output><button id=enter class=primary disabled>进入管理工作区</button><button id=logout>退出登录</button></div>
+<p role=alert id=msg></p><button id="updates">更新记录</button></section></main>
+<dialog id="news"><form method="dialog"><button>关闭</button></form><h2>更新记录</h2><div id="notes"></div></dialog>
+<main hidden id="viewer"><div class="rail"><strong>漂流相机 · 只读</strong><button id="toAccount">返回账号</button></div><p id="viewStatus"></p><div id="viewBody"></div></main>
+<dialog id="visibility"><form method="dialog"><button>关闭</button></form><h2>观察员可见范围</h2><p>留空即不展示。填入公开名称后，所有观察员可看到该项目及后续新增相机、物流、冲扫、发布状态。请勿填写个人信息。</p><div id="options56"></div><button id="publish56" class="primary">保存展示范围</button></dialog>
 <dialog id="panel">
 <div class="rail"><strong>团队权限</strong><button id="dismiss">关闭</button></div>
 <div class="rail tabs"><button id="members">账号管理</button><button id="activity">保存记录</button></div>
-<div id="accounts"><div class="rail"><small>仅超级管理员可分配权限</small><button class="primary" id="addUser">添加账号</button></div><div id="team"></div></div>
+<div id="accounts"><div class="rail"><small>仅超级管理员可分配权限</small><button id="share56">观察员可见范围</button><button class="primary" id="addUser">添加账号</button></div><div id="team"></div></div>
 <div id="events" hidden><p>最近 12 次云端保存，不含账号权限变更。</p><div id="logRows"></div></div>
 <form id="staffForm" hidden><h2 id="editTitle"></h2>
 <label>登录账号 UID<input id="fid" required pattern="[A-Za-z0-9_\-]{1,128}" placeholder="请对方登录后复制 UID"></label>
 <label>显示名称<input id="fname" required maxlength="24" placeholder="输入昵称"></label>
-<label>权限<select id="frole"><option value="viewer">观察员 · 仅查看汇总数量</option><option value="admin">管理员 · 读写业务资料，含联系方式</option></select></label>
+<label>权限<select id="frole"><option value="viewer">观察员 · 查看已开放项目</option><option value="admin">管理员 · 读写业务资料，含联系方式</option></select></label>
 <label>账号状态<select id="factive"><option value="true">启用</option><option value="false">停用</option></select></label>
-<div class="rail"><button type="button" id="back">取消</button><button class="primary">保存权限</button></div></form></dialog><dialog id="versions"><strong>历史版本 · 最近 5 次保存前</strong><p>选中后仅载入草稿，确认保存才会共享。</p><button id="importFile">从加密备份恢复</button><button id="trash">回收站 · 最近 5 个版本</button><button id="blank">新建空白工作区</button><div id="rows"></div><form method="dialog"><button>关闭</button></form></dialog><div id="workspaceShell" hidden><div id="workspaceBar"><span><strong style="font-size:14px">V0.5.5 在线测试</strong> · 仅虚构资料 · <b id="syncState" role="status">连接中</b></span><button hidden id="legacy">预览旧版云端数据</button><button disabled id="pull">加载新版本</button><button disabled id="push">保存到云端</button><button hidden id="merge">合并修改</button><button id="historyBtn">历史与恢复</button><button id="exportBtn">导出</button><button hidden id="teamBar">团队权限</button><button id="diagnose">诊断</button><button id="exitWorkspace">退出登录</button></div><iframe id="workspaceFrame" title="漂流相机共享管理工作区" sandbox="allow-scripts allow-downloads allow-modals" referrerpolicy="no-referrer"></iframe></div>
-<script>if(location.protocol==='file:')document.getElementById('host').textContent='请先部署到 Firebase Hosting'</script>
-<script src="app.js?v=055" defer></script></html>
+<div class="rail"><button type="button" id="back">取消</button><button class="primary">保存权限</button></div></form></dialog><dialog id="versions"><h2 id="vh">历史与恢复</h2><div id="vmenu"><button id="cloud56">云端历史版本　›</button><button id="importFile">从本地备份恢复</button><button id="trash">回收站　›</button><button id="blank">新建空白工作区</button></div><div hidden id="sub56"><button id="return56">‹ 返回</button><p id="explain"></p><div id="rows"></div></div><form method="dialog"><button>关闭</button></form></dialog><div id="workspaceShell" hidden><div id="workspaceBar"><span><strong style="font-size:14px">V0.5.6 在线测试</strong> · 仅虚构资料 · <b id="syncState" role="status">连接中</b></span><button hidden id="legacy">预览旧版云端数据</button><button disabled id="pull">加载新版本</button><button disabled id="push">保存到云端</button><button hidden id="merge">合并修改</button><button id="historyBtn">历史与恢复</button><button id="exportBtn">导出</button><button hidden id="teamBar">团队权限</button><button id="diagnose">账号</button><button id="exitWorkspace">退出登录</button></div><iframe id="workspaceFrame" title="漂流相机共享管理工作区" sandbox="allow-scripts allow-downloads allow-modals" referrerpolicy="no-referrer"></iframe></div>
+<script>if(location.protocol==='file:')document.getElementById('msg').textContent='请先部署到 Firebase Hosting'</script>
+<script src="app.js?v=056" defer></script></html>

@@ -19,15 +19,20 @@ service cloud.firestore {
    allow update: if owner() && resource.data.role != 'owner' && valid();
   }
   match /betaWorkspaces/shared { allow get: if owner(); }
-  match /cloudTests/pulse {
+  match /sharing056/settings {
    allow get: if editor();
-   allow create,update: if editor() && request.resource.data.keys().hasOnly(['code','at'])
-    && request.resource.data.code.matches('[0-9A-F]{8}') && request.resource.data.at == request.time;
+   allow create,update: if owner() && request.resource.data.keys().hasOnly(['config']) && request.resource.data.config is string && request.resource.data.config.size()<60000;
+  }
+  match /viewer056/dashboard {
+   allow get: if request.auth != null && hasRole(['owner','admin','viewer']);
+   allow create,update: if editor() && (owner() || (head().at==request.time && head().uid==request.auth.uid && exists(/databases/$(database)/documents/sharing056/settings)))
+    && request.resource.data.keys().hasOnly(['version','data']) && request.resource.data.version==head().version
+    && request.resource.data.data is string && request.resource.data.data.toUtf8().size()<800000;
   }
   function head(){return getAfter(/databases/$(database)/documents/heads054/shared).data;}
   function slot(v){return ['a','b','c','d','e'][v % 5];}
   match /summary054/counts {
-   allow get: if request.auth != null && hasRole(['owner','admin','viewer']);
+   allow get: if editor();
    allow create,update: if editor() && request.resource.data.keys().hasOnly(['version','projects','members','cameras'])
     && request.resource.data.projects is int && request.resource.data.members is int && request.resource.data.cameras is int
     && request.resource.data.version == head().version && head().at == request.time;

@@ -1,3 +1,4 @@
+import {board,preview} from './viewer056.js'
 import {merge,removed,recover,validate} from './collab.js'
 import {adapter} from './adapter.js'
 import {plan} from './records.js'
@@ -5,28 +6,16 @@ import {initializeApp} from 'firebase/app'
 import {initializeAuth,browserSessionPersistence,browserPopupRedirectResolver,signInWithPopup,signInWithEmailAndPassword,GoogleAuthProvider,onAuthStateChanged,signOut} from 'firebase/auth'
 import {getDocsFromServer,collection,query,orderBy,limit,getFirestore,getDocFromServer,doc,onSnapshot,runTransaction,setDoc,serverTimestamp} from 'firebase/firestore'
 const el=id=>document.getElementById(id)
-function mark(id,text,ok=false){el(id).textContent=text;el(id).dataset.ok=ok?'yes':'no'}
+function mark(id,text){if(id==='host'&&text==='读取失败')el('msg').textContent='连接失败，请刷新重试'}
+el('updates').onclick=()=>el('news').showModal()
+for(const entry of ["V0.5.6 自动接收与只读看板\n### 云端工作区\n- 各页面空闲时自动接收云端版本，编辑中暂缓刷新。恢复菜单分层展示。\n- 超管可按项目设置观察员展示名称，城市路线需另行开启。\n- 外观切换移至左下角，登录页新增更新记录，移除测试信号。", "V0.5.5 团队协作与数据保护\n### 工作区\n- 空闲时接收更新，冲突时可尝试按记录合并；支持当前标签页临时草稿。\n- 从近期历史找回已删记录，支持加密备份预览。仅限虚构数据。\n- 角色图标、团队权限与保存记录分栏，点击外观图标切换主题。", "V0.5.4 账号与分区存储\n### 共享测试\n- 新增 UID 授权、观察员统计与工程保存记录。\n- 拆分项目、成员、联系方式、相机、物流及图片；支持浅色、深色和跟随系统。", "V0.5.3 共享协作\n### 工作区\n- 进入后自动载入，提交后延迟保存，保留手动保存与冲突提示。\n- 整合工具栏，显示账号与修改时间；最近五份历史可恢复为草稿。", "V0.5.2 云端工作区\n### 共享测试\n- 支持手动保存、载入、版本通知及并发覆盖保护。", "V0.5.1 在线管理界面测试\n### 在线系统\n- 接入原 V0.1.0 管理界面及现有功能，登录并通过测试白名单后可进入临时工作区。\n- 保留云端联机诊断页；业务数据不上传、不保存到浏览器持久存储，刷新或退出后清空。\n- 暂停真实工程导入。保留测试工程导出；历史本地版不受影响。\n- 准备 cloud-beta 分支专用 Hosting 自动部署工作流，尚未连接 GitHub。\n- 中国大陆网络兼容性、生产权限、业务云同步仍待验证。", "V0.5.0 云端连接测试\n### 在线系统\n- 新增 Firebase Hosting、Authentication 与 Firestore 测试信号读写。\n- 通过测试人员 UID 白名单保护测试信号，支持跨设备实时监听。", "V0.1.0 双地址、项目备注与路线图导出 · 本地版\n \n### 项目管理\n\n- 新建和编辑项目时可填写多行备注，列表显示摘要，详情显示全文。\n\n### 成员档案\n\n- 手机号移至收件地址，每套地址可单独保存区号及号码。\n- 增加国际区号选择、号码格式预览及单人和批量导入识别，模板保留 23 列。\n- 美国地址按门牌街道、公寓单元、城市、州和邮编排列。\n\n- 修复成员档案「其他年份」文字被裁切的问题。\n \n### 双地址管理\n\n- 每位成员可保存两套独立收件地址，并指定现用地址。旧地址保留为地址一。\n- 新分配的相机默认使用当时的现用地址。切换现用地址不改变已分配相机的地址选择，仍可在拍摄与物流中手动修改。\n\n### 成员管理\n\n- 在名单右下角新增悬浮按钮，可一键回到顶部或直接新建成员，无需滚回工具栏。\n\n### 导航与工程保护\n\n- 所有页面增加回到顶部按钮。项目页和成员页分别提供快捷新建项目、快捷新建成员。\n- 选择导入文件前提示覆盖风险，可取消或先备份当前工程。\n\n### 漂流地图\n\n- 相机编号和状态保留在首行，所属项目独占第二行。\n\n- 优先按首位拍摄成员的地址定位，其次使用起始城市，最后使用指定首站城市。三项都无法定位时隐藏该路线。\n- 路线默认按相机编号降序排列，仍可手动切换并保存偏好。\n\n### 路线导出\n\n- 两种 SVG 路线图统一采用地图、图例和分相机路线卡片布局，按当前筛选范围自动调整地图视野。\n- 含姓名版保留隐私确认，并在图上标明仅限内部使用。\n", "V0.0.9 成员管理与全球路线 · 本地版\n\n### 项目管理\n\n- 项目列表和详情页统一按「项目总人数」「已分配人数」「本项目相机数」排列统计数据。\n\n### 成员管理\n\n- 根据姓名、昵称和窗口宽度自动调整每行卡片数量，最多四列。\n- 在页面顶部显示「筛选人数 / 总人数」，随搜索和筛选条件同步更新。\n- 按项目筛选时，列出所有带该项目标签的成员，包括尚未分配相机的成员。\n- 新增「只看已分配相机」选项，Excel 导出范围与筛选结果一致。\n- 分别用两个标签显示是否参加过项目、是否已分配相机。\n- 成员卡片直接显示备注。星标成员置顶显示，也可单独筛选。\n- 国内地址优先显示城市，海外地址保留国家名，如「美国-加利福尼亚州」「日本-东京」。\n\n### 成员档案与导入\n\n- 将手机号与邮箱、微信昵称与微信号分别放在同一行，统一日期、下拉框和年份选项的高度。\n- 移除「仅名必填」提示，将「识别」按钮移至输入框右侧，自动区分收件信息和单人模板。\n- 支持在成员管理页下载「漂流相机_成员导入Skill.txt」。\n- 单人和批量导入统一使用 23 列竖线分隔模板，更新输入框示例，移除旧版 JSON 导入。\n\n### 相机与物流\n\n- 相机档案标题优先显示所属项目，拍摄主题改为辅助信息。\n- 在基本信息中新增备注和加急选项。相机卡片直接显示备注，加急相机以红色突出显示。\n\n### 漂流地图\n\n- 新增世界地图，支持横向循环拖动。\n- 新增韩国、澳大利亚、新西兰及东南亚等国家级站点，无需选择省市。\n- 将地图移至页面顶部，按相机在下方分卡显示路线和进度。\n- 已规划的路线无需等到发货即可查看。未到达路段使用虚线，已签收路段使用实线。\n- 修复放大地图时路线过粗的问题，缩放时线宽保持为 2 px。\n\n### 路线导出\n\n- 提供脱敏和含姓名两种 SVG 路线图。两种文件均不含电话和详细地址。\n- 导出含姓名路线图前，须阅读隐私提示并确认使用权限。\n", "V0.0.8 成员录入与年度管理 · 本地版\n\n### 成员管理\n\n- 将姓名拆为「姓」和「名」，只填名即可建档，支持仅提供英文名的成员。\n- 在姓名下方显示微信昵称，未填写时显示「未填昵称」。\n- 收件地区默认为空，卡片标出尚未确认的电话、地址和微信号等信息。\n- 收件资料不完整时禁用复制按钮，补齐后可复制到快递小程序。\n- 新增微信主动报名选项，分配相机时优先安排主动报名的成员。\n- 根据相机分配记录标记「未参加过」成员。\n\n### 学业与参与年份\n\n- 申请年份、毕业年份和年级支持自动换算，也可手动修正。\n- 根据加入时间和所选项目自动勾选参与年份，保留手动取消的选择。\n\n### 名单导入与导出\n\n- 新增单人和批量文本导入，当时使用 JSON Lines 格式，后续由 V0.0.9 的顺序模板取代。\n- 支持按筛选结果导出 Excel 名单。文件不加密，导出前须确认隐私提示。\n\n### 美国线路\n\n- 新增美国 50 州及华盛顿特区的地址选项、州级地图和跨洋路线。\n- 批量导入支持州名和两字母缩写。城市与邮编可稍后补填，复制寄件资料前须补齐。\n", "V0.0.7 项目展示与寄件快捷操作\n\n### 项目管理\n\n- 固定已分配人数、相机和支出三列的位置，避免海报和金额长度影响对齐。\n- 项目详情采用毛玻璃背景，保留清晰海报缩略图，并降低背景模糊度。\n- 无海报项目使用相同外框，按季节或项目类型显示柔和底色。\n\n### 成员管理\n\n- 在收件地址页一键复制姓名、电话、省市及两行地址。浏览器限制剪贴板时提供手动复制框。\n- 成员卡片只保留年份标签，不再重复显示「参与年份」字样。\n\n### 相机与发布\n\n- 相机型号改用下拉菜单，支持内置型号和已导入工程中的历史型号。\n- 添加发布链接后，点击「查看发布内容」可在新标签页打开原文，点击卡片其他位置仍可编辑。\n\n### 导航与操作\n\n- 将发布管理移至费用分析上方，顶栏依次显示导入工程、导出工程和新建空白工作区。\n- 导入和导出按钮统一使用黑色文字，导入箭头朝下，导出箭头朝上。\n- 更新记录默认展开最新版本，历史版本可独立展开。\n\n### 问题修复\n\n- 修复搜索框输入冲突，支持输入搜索、回车和点击搜索按钮。\n- 限制页面横向回弹，保持地图缩放时地名和节点的显示大小稳定。\n", "V0.0.6 年度名单与跨国地址\n\n### 成员管理\n\n- 支持为单个成员选择多个参与年份，也可批量增减年份标签。\n- 支持组合筛选年份、状态和项目。旧档案不自动续入下一年度。\n- 修复分组中只有一人时卡片占满整行的问题。\n\n### 项目管理\n\n- 将海报移至项目名称右侧，统一列表左侧的标题位置。\n- 修复外派和测试项目无法选择年份的问题。修改年份只影响后续相机编号，不改写旧编号或自定义名称。\n\n### 地址与地图\n\n- 成员地址、相机起点、指定首站、冲扫店和物流途经地统一按国家、地区、城市逐级选择。\n- 增加日本岐阜县高山市，扩大地图拖动范围，解决日本东部无法查看的问题。\n- 按都道府县标记日本线路：灰色表示未到达，黄色表示拍摄中，绿色表示已转寄或完成。\n\n### 工作区\n\n- 将导入、导出和新建空白工作区移至全局顶栏，切换页面后仍可使用。\n", "V0.0.5 亚洲路线、项目海报与冲扫分析\n\n### 项目管理\n\n- 将「数据总览」更名为「项目管理」，新增季节、外派和测试项目筛选。\n- 根据年份和季节自动生成「2027春季」等项目名称。\n- 支持上传、展示及移除项目海报。\n\n### 成员管理\n\n- 按活跃、待确认、暂停参与和已退出分组统计人数，支持叠加项目筛选。\n\n### 相机与地图\n\n- 指定首站城市时，优先使用该城市而非首位成员的地址。\n- 外派相机默认从重庆出发。EX 后的两位城市缩写可手动修改，部分城市支持自动建议。\n- 新增亚洲、日本和新加坡视角，显示日本都道府县边界。\n- 补充日本部分城市、新加坡地区及台湾省县市选项。\n\n### 冲扫分析\n\n- 按项目显示出片率环形图，支持展开查看单台相机明细。\n- 出片率按有效照片合计除以已记录总张数计算。空白记录不计，明确填入的零张计入统计。\n\n### 工作区\n\n- 清空前显示记录数量，支持取消、先导出或勾选确认后清空。\n- 将 R 编号改为「保存计数」，新增可折叠的版本更新记录。\n", "V0.0.4 跨项目统计与工程交接\n\n### 冲扫与费用分析\n\n- Film Lab 和费用分析新增「所有项目」选项，支持查看全局汇总或单个项目。\n- 按筛选范围统计总支出、各项费用和采购均价。未填写采购价的相机不计入均价。\n\n### 档案与列表\n\n- 成员档案分为基本资料、收件地址和活动项目三个选项卡。\n- 用不同颜色区分相机、物流、冲扫和发布状态。\n- 项目支持按开始日期、名称、相机数和人数排序。各业务页分别记住当前浏览器的排序偏好。\n\n### 工程导出\n\n- 工程文件统一命名为「漂流相机_YYYYMMDD_HHmmss.drift」，时间取自导出设备的本地时钟。\n", "V0.0.3 项目名单与相机分组\n\n### 成员管理\n\n- 默认显示完整名册，「未分配」仅列出未绑定任何相机的成员。\n- 该版本按相机分配记录筛选项目成员，V0.0.9 起改为按项目标签筛选。\n- 支持在项目和成员档案两处调整项目归属。移出项目前须先解除对应的相机绑定。\n\n### 相机与发布\n\n- 相机按项目分组，紧凑卡片突出显示编号、状态、当前城市和物流进度。\n- 发布管理改用按项目分组的小卡片。\n\n### 漂流地图\n\n- 支持同时查看多个项目的漂流路线。\n", "V0.0.2 项目卡片与成员分类\n\n### 项目管理\n\n- 项目卡片按开始日期从新到旧排列，点击即可进入详情。\n- 为春、夏、秋、冬、外派和测试项目分别设置颜色与标识。\n- 在项目中可选择已有成员或新建档案，同一成员可加入多个项目。\n\n### 成员管理\n\n- 新增负责老师、负责人和参与人员三种类别。\n- 根据分配情况判断活跃或待确认状态，支持手动改为暂停参与或已退出。\n\n### 相机与地图\n\n- 相机详情按用途分栏，缩小 Film Lab 卡片，方便比较多台相机。\n- 将缩小、放大和复位按钮合并为一组。\n", "V0.0.1 空白工作区与基础管理\n\n### 项目与成员\n\n- 提供不含默认学生档案的空白工作区，支持四季项目、独立外派项目和测试项目。\n- 初版建档要求填写姓名、微信号、电话、省市和第一行地址，邮箱及第二行地址选填。\n- 支持粘贴收件信息，自动识别后可手动校正。\n- 支持单独或批量删除成员，已绑定的运单保留匿名站位。\n- 删除项目时保留全局成员档案。\n\n### 漂流流程\n\n- 关联相机采购、参与成员、分段运单、冲扫返图、费用及发布记录。\n- 漂流地图支持滚轮缩放和鼠标拖动。\n\n### 工程备份\n\n- 支持加密导入和导出工程，密码至少 8 位，须包含英文大写字母、小写字母和半角特殊符号。\n"]){
+ const [title,...lines]=entry.split('\n'),row=document.createElement('details')
+ const head=document.createElement('summary');head.textContent=title;row.append(head)
+ for(const l of lines.filter(l=>l.startsWith('- '))){const p=document.createElement('p');p.textContent=l.slice(2);row.append(p)}
+ row.open=!el('notes').childElementCount;el('notes').append(row)
+}
 function report(e){el('msg').textContent=e.code==='permission-denied'?'尚未授权，请联系项目所有者核对 UID 与数据库规则。':'操作未完成：'+(e.code||'请检查网络和项目配置')}
-async function start(){
- if(location.protocol==='file:')return
- const response=await fetch('/__/firebase/init.json',{cache:'no-store',signal:AbortSignal.timeout(12000)})
- if(!response.ok)throw Error()
- const config=await response.json()
- if(config.projectId!=='drifting-camera-os'||!config.apiKey)throw Error('项目配置不匹配')
- const app=initializeApp(config)
- const auth=initializeAuth(app,{persistence:browserSessionPersistence,popupRedirectResolver:browserPopupRedirectResolver})
- const db=getFirestore(app),pulse=doc(db,'cloudTests','pulse')
- mark('host',config.projectId,true)
- let stop=()=>{},epoch=0,ready=false
- const frame=el('workspaceFrame')
- const shared=doc(db,'heads054','shared')
- let port,off,latest,base,draft,busy=false,online=false
- let manual=false,delay,linked=false,loading=null
- const hist=v=>doc(db,'history054','abcde'[v%5])
- const label=r=>r?.uid?(r.uid===auth.currentUser?.uid?'我':r.uid.slice(0,8))+' · '+r.at.toDate().toLocaleString():''
- let me=null,storage=adapter(db)
- const roles={owner:'超级管理员',admin:'管理员',viewer:'观察员'}
- const owner=()=>me?.role==='owner'
+let port
  const media=matchMedia('(prefers-color-scheme:dark)')
  const paths={
  auto:'M3 4h18v13H3z M12 17v4m-4 0h8',
@@ -51,6 +40,67 @@ async function start(){
  }
  try{el('theme').value=localStorage.getItem('appearance054')||'auto'}catch{}
  el('theme').onclick=()=>{el('theme').value=nextMode(el('theme').value);theme()};media.onchange=theme;theme()
+async function start(){
+ if(location.protocol==='file:')return
+ const response=await fetch('/__/firebase/init.json',{cache:'no-store',signal:AbortSignal.timeout(12000)})
+ if(!response.ok)throw Error()
+ const config=await response.json()
+ if(config.projectId!=='drifting-camera-os'||!config.apiKey)throw Error('项目配置不匹配')
+ const app=initializeApp(config)
+ const auth=initializeAuth(app,{persistence:browserSessionPersistence,popupRedirectResolver:browserPopupRedirectResolver})
+ const db=getFirestore(app)
+ mark('host',config.projectId,true)
+ let stop=()=>{},epoch=0,ready=false
+ const frame=el('workspaceFrame')
+ const shared=doc(db,'heads054','shared')
+ let off,latest,base,draft,busy=false,online=false
+ let manual=false,delay,linked=false,loading=null
+ const hist=v=>doc(db,'history054','abcde'[v%5])
+ const label=r=>r?.uid?(r.uid===auth.currentUser?.uid?'我':r.uid.slice(0,8))+' · '+r.at.toDate().toLocaleString():''
+ let me=null,storage=adapter(db)
+ const roles={owner:'超级管理员',admin:'管理员',viewer:'观察员'}
+ const owner=()=>me?.role==='owner'
+ let viewOff=()=>{}
+ const sharing=doc(db,'sharing056','settings'),dashboard=doc(db,'viewer056','dashboard')
+ function displayData(payload,config,version){
+  const a=JSON.parse(payload)
+  const data=JSON.stringify(preview(a,config.workspace===a.id?config.choices:[]))
+  if(new Blob([data]).size>=800000)throw Error('展示内容过大')
+  return {data,version}
+ }
+ el('share56').onclick=async()=>{
+  if(!owner()||!original||draft||busy||!online||base!==latest?.version)return alert('请先进入工作区，等待云端同步完成后再设置')
+  const source=original,version=base,session=epoch,a=JSON.parse(source)
+  try{
+   const old=(await getDocFromServer(sharing)).data()?.config||'{}'
+   if(!owner()||epoch!==session)return
+   const cfg=JSON.parse(old),box=el('options56')
+   box.replaceChildren()
+   const inputs=a.p.map(p=>{
+    const prev=cfg.workspace===a.id&&cfg.choices.find(x=>x.id===p.id)
+    const row=document.createElement('div')
+    row.innerHTML='<b></b><input maxlength="48" placeholder="公开名称（留空隐藏）"><label><input type="checkbox"> 展示城市路线（含计划途经城市）</label>'
+    row.querySelector('b').textContent=p.name
+    const [title,route]=row.querySelectorAll('input')
+    title.value=prev?.title||'';route.checked=!!prev?.route;box.append(row)
+    return ()=>({id:p.id,title:title.value.trim(),route:route.checked})
+   })
+   el('visibility').showModal()
+   el('publish56').onclick=async()=>{
+    const config={workspace:a.id,choices:inputs.map(fn=>fn()).filter(x=>x.title)}
+    if(!confirm('向所有已授权观察员展示 '+config.choices.length+' 个项目，替换之前的范围？'))return
+    try{
+     await runTransaction(db,async tx=>{
+      const h=await tx.get(shared),prior=await tx.get(sharing)
+      if(!owner()||epoch!==session||h.data()?.version!==version||(prior.data()?.config||'{}')!==old)throw Error()
+      tx.set(sharing,{config:JSON.stringify(config)})
+      tx.set(dashboard,displayData(source,config,version))
+     })
+     el('visibility').close();el('publish56').onclick=null
+    }catch{alert('未保存，请确认权限并重新打开设置')}
+   }
+  }catch{alert('读取失败，请检查新版规则')}
+ }
  const profile=uid=>doc(db,'staff054',uid)
  function listRow(node,txt){const p=document.createElement('p');p.textContent=txt;node.append(p);return p}
  let known=new Set(),editing=null
@@ -152,12 +202,12 @@ async function start(){
   if(!online||busy||!linked)return
   clearTimeout(delay);busy=true;loading={row,restore,remote,live};show()
   const session=epoch
-  frame.inert=true
+  if(!live)frame.inert=true
   try{
    const full=await storage.read(row,false)
    if(session!==epoch||!port||loading?.row!==row)return
-   if(live&&draft){busy=false;frame.inert=false;show();return}
-   loading.row=full;port.postMessage({initial,restore,live,before:live?original:null,payload:full.payload})
+   if(live&&draft){busy=false;frame.inert=false;show();schedule();return}
+   loading.row=full;port.postMessage({initial,restore,live,payload:full.payload})
   }catch{if(session===epoch){busy=false;frame.inert=base==null;show('读取失败，请重新读取')}}
  }
  function show(message){
@@ -167,12 +217,12 @@ async function start(){
   el('exportBtn').disabled=busy||base==null
   const who=auth.currentUser
   const info=(me?.name||who?.email||who?.uid?.slice(0,8)||'')+(latest?.uid?' · 最近：'+label(latest):'')
-  el('syncState').parentElement.querySelector('strong').textContent='V0.5.5 · '+info
+  el('syncState').parentElement.querySelector('strong').textContent='V0.5.6 · '+info
   const stale=latest&&base!==latest.version
-  el('syncState').textContent=message||(!online?'云端未连接':busy?'处理中…':stale?'请载入云端 v'+latest.version+(draft?'（先导出草稿）':''):draft?(manual?'草稿 · 需手动保存':'待自动保存'):base===0?'尚未建库 · 首次保存后创建数据':'已同步 v'+base)
+  el('syncState').textContent=message||(!online?'云端未连接':busy?'处理中…':stale?(draft?'云端有新版本，请先合并或导出':'云端有更新 · 编辑结束后自动接收'):draft?(manual?'草稿 · 需手动保存':'待自动保存'):base===0?'尚未建库 · 首次保存后创建数据':'已同步 v'+base)
   el('merge').hidden=!stale||!draft||!original||manual||busy||!online
   if(held&&draft)el('syncState').textContent+=' · 临时备份失败，请导出'
-  el('pull').hidden=!(stale||base==null||message?.includes('读取失败'))
+  el('pull').hidden=!(stale&&draft||message?.includes('读取失败'))
   el('pull').textContent=base==null?'重试读取':'加载新版本'
   el('push').hidden=!draft||!!stale
   el('pull').disabled=!online||busy||!port
@@ -182,6 +232,12 @@ async function start(){
   checked=held=false;original=null;historyList=[];clearTimeout(delay);linked=manual=false;loading=null;el('versions').close();el('rows').replaceChildren();off?.();port?.close();port=latest=base=draft=null;busy=online=false;show()
  }
  window.addEventListener('beforeunload',e=>{if(draft){e.preventDefault();e.returnValue=true}})
+ function catchUp(idle=false){
+  if(ready&&linked&&online&&base!=null&&latest?.version>base&&!busy&&!draft&&!document.hidden&&!el('workspaceShell').hidden&&!document.querySelector('dialog[open]')){if(idle===true)loadRow(latest,false,false,true);else port?.postMessage('idle?')}
+ }
+ document.addEventListener('visibilitychange',catchUp)
+ window.addEventListener('pageshow',catchUp)
+ setInterval(catchUp,3500)
  function connect(){
   frame.inert=true;const session=epoch
   off=onSnapshot(shared,{includeMetadataChanges:true},s=>{
@@ -190,7 +246,7 @@ async function start(){
    if(online){
     latest=s.exists()?s.data():{version:0,payload:null}
     if(base!=null)schedule()
-    if(base>0&&latest.version>base&&!draft&&!busy&&linked&&!document.hidden&&!document.querySelector('dialog[open]'))return loadRow(latest,false,false,true)
+    catchUp()
    }
    show()
   },e=>{if(session===epoch){online=false;show('共享读取失败：'+e.code)}})
@@ -202,6 +258,7 @@ async function start(){
   port.onmessage=({data})=>{
    if(port!==ch.port1)return
    if(data==='ready'){linked=true;theme()}
+   if(data==='idle')return catchUp(true)
    if(data?.draft){draft=data.draft;manual=data.manualOnly;stash();schedule()}
    if(data==='loaded'){
     const head=loading.remote||(!loading.restore&&loading.row)
@@ -238,7 +295,7 @@ async function start(){
   if(epoch===session){busy=false;frame.inert=false;show()}
  }
  el('trash').onclick=async()=>{
-  const rows=el('rows'),session=epoch,source=original
+  const rows=el('rows'),session=epoch,source=original,seq=seq56
   if(draft||!source||busy)return alert('请先保存当前工程')
   rows.textContent='正在检查历史版本…'
   const a=JSON.parse(source),seen=new Set(),buttons=[]
@@ -258,18 +315,34 @@ async function start(){
      buttons.push(b)
     }
    }
+   if(seq!==seq56)return
    rows.replaceChildren(...buttons);if(!buttons.length)rows.textContent='最近 5 个版本没有可找回的记录'
   }catch{rows.textContent='读取失败，请重新打开历史'}
  }
- el('historyBtn').onclick=async()=>{
-  const session=epoch,rows=el('rows')
-  historyList=[];el('trash').disabled=true;rows.textContent='读取中…';el('versions').showModal()
+ let seq56=0
+ function menu(){
+  seq56++;el('vmenu').hidden=false;el('sub56').hidden=true;el('vh').textContent='历史与恢复'
+ }
+ el('historyBtn').onclick=()=>{menu();el('versions').showModal()}
+ el('return56').onclick=menu
+ const trash=el('trash').onclick
+ el('trash').onclick=()=>history56(true)
+ el('cloud56').onclick=()=>history56(false)
+ async function history56(bin){
+  const session=epoch,rows=el('rows'),seq=++seq56
+  el('vmenu').hidden=true;el('sub56').hidden=false;el('vh').textContent=bin?'回收站':'云端历史版本'
+  el('explain').textContent='最近 5 个版本 · 恢复后先预览，保存后才会共享。'
+  historyList=[];rows.textContent='读取中…'
   try{
    const snapshots=await Promise.all([0,1,2,3,4].map(i=>getDocFromServer(hist(i))))
    if(session!==epoch)return
    rows.textContent='暂无历史版本'
    const list=snapshots.filter(s=>s.exists()).map(s=>s.data()).sort((a,b)=>b.version-a.version)
-   historyList=list;el('trash').disabled=false;if(list.length)rows.replaceChildren()
+   if(seq!==seq56)return
+   historyList=list
+   if(bin){if(draft||!original||busy){rows.textContent='请先保存当前工程';return}return trash()}
+   el('vh').textContent='云端历史版本（'+list.length+'）'
+   if(list.length)rows.replaceChildren()
    for(const r of list){
     const b=document.createElement('button')
     b.textContent='恢复 v'+r.version+' · '+label(r)
@@ -298,6 +371,8 @@ async function start(){
     const s=await tx.get(shared)
     if(session!==epoch||!ready)throw Error()
     if((s.exists()?s.data().version:0)!==expected)throw Error('conflict')
+    const cfg=(await tx.get(sharing)).data()
+    if(cfg)tx.set(dashboard,displayData(payload,JSON.parse(cfg.config),expected+1))
     if(s.exists())tx.set(hist(expected),s.data())
     return storage.commit(tx,shared,payload,expected+1,uid)
    })
@@ -308,10 +383,11 @@ async function start(){
    if(draft)stash();busy=false;show();schedule()
   }catch(e){if(session===epoch){busy=false;manual=manual||e.message!=='conflict';show(e.message==='conflict'?'版本冲突，请先导出再载入':'未保存：'+(e.code||'请重试'))}}
  }
- function diagnose(){el('topbar').append(el('theme'));el('workspaceShell').hidden=true;el('topbar').hidden=el('diagnostic').hidden=false}
- function resetWorkspace(){el('panel').close();el('team').replaceChildren();el('staffForm').reset();disconnect();diagnose();frame.src='about:blank';frame.dataset.loaded=''}
- function access(ok){ready=ok;el('enter').disabled=el('send').disabled=!ok;if(!ok)diagnose();else show()}
- el('enter').onclick=()=>{if(!ready||!auth.currentUser)return;if(!frame.dataset.loaded){connect();frame.src='/workspace.html?v=055';frame.dataset.loaded='yes'}el('topbar').hidden=el('diagnostic').hidden=true;el('workspaceBar').prepend(el('theme'));el('workspaceShell').hidden=false}
+ function diagnose(){el('viewer').hidden=true;el('workspaceShell').hidden=true;el('topbar').hidden=el('diagnostic').hidden=false}
+ function resetWorkspace(){viewOff();el('publish56').onclick=null;el('logRows').replaceChildren();el('viewBody').replaceChildren();el('visibility').close();el('options56').replaceChildren();el('panel').close();el('team').replaceChildren();el('staffForm').reset();disconnect();diagnose();frame.src='about:blank';frame.dataset.loaded=''}
+ function access(ok){ready=ok;el('enter').disabled=!ok;if(!ok)diagnose();else show()}
+ el('toAccount').onclick=diagnose
+ el('enter').onclick=()=>{if(me?.active&&me.role==='viewer'){el('diagnostic').hidden=el('topbar').hidden=true;el('viewer').hidden=false;return}if(!ready||!auth.currentUser)return;if(!frame.dataset.loaded){connect();frame.src='/workspace.html?v=056';frame.dataset.loaded='yes'}el('topbar').hidden=el('diagnostic').hidden=true;el('workspaceShell').hidden=false}
  el('diagnose').onclick=diagnose
  function logout(){if(frame.dataset.loaded&&!confirm('退出会丢失未上传的草稿。确认退出？'))return;try{sessionStorage.removeItem(draftKey())}catch{};signOut(auth).catch(report)}
  el('exitWorkspace').onclick=logout
@@ -331,39 +407,36 @@ async function start(){
   mark('auth',user?'已登录':'未登录',!!user)
   el('who').textContent=user?'当前 UID：'+user.uid:''
   el('result').textContent='等待服务器响应'
+  el('loginTitle').textContent=user?'我的账号':'账号登录'
   if(!user)return
   const watch=onSnapshot(profile(user.uid),{includeMetadataChanges:true},s=>{
    if(session!==epoch||s.metadata.fromCache||s.metadata.hasPendingWrites)return
    const next=s.data()
-   if(me&&(!next?.active||next.role!==me.role))resetWorkspace()
+   if(me&&(!next?.active||next.role!==me.role)){try{sessionStorage.removeItem(draftKey())}catch{};resetWorkspace();storage=adapter(db)}
    me=next
    el('teamBar').hidden=el('manage').hidden=!owner()||!me?.active
-   el('send').hidden=me?.role==='viewer'
+
    el('result').textContent=''
    if(!me?.active){access(false);mark('read','待授权');el('msg').textContent='请联系负责人核对上方 UID';return}
    el('msg').textContent=''
    mark('read',roles[me.role],true);mark('live','已连接',true)
    el('who').textContent=me.name+' · '+roles[me.role];el('who').prepend(glyph(me.role))
    access(me.role!=='viewer')
+   viewOff()
+   el('enter').textContent=me.role==='viewer'?'进入只读工作区':'进入管理工作区'
    if(me.role==='viewer'){
-    el('result').textContent='仅查看统计'
-    getDocFromServer(doc(db,'summary054','counts')).then(d=>{
-     if(session!==epoch||me!==next)return
-     const r=d.data()
-     el('result').textContent=r?'项目 '+r.projects+' · 成员 '+r.members+' · 相机 '+r.cameras:'暂无统计'
-    }).catch(report)
+    el('enter').disabled=false
+    el('viewStatus').textContent='正在同步…'
+    viewOff=onSnapshot(dashboard,{includeMetadataChanges:true},d=>{
+     if(session!==epoch||me!==next||d.metadata.fromCache)return
+     const rec=d.data(),items=JSON.parse(rec?.data||'[]')
+     board(el,items);el('viewStatus').textContent='已开放 '+items.length+' 个项目'+(rec?' · 云端 v'+rec.version:'')
+     el('result').textContent=el('viewStatus').textContent+(items.length?' · '+items.slice(0,3).map(x=>x.title).join('、'):'')
+    },()=>{el('viewBody').replaceChildren();el('viewStatus').textContent='无法读取看板，请联系负责人'})
+
    }
   },e=>{if(session===epoch){resetWorkspace();access(false);report(e)}})
-  const pulseOff=onSnapshot(pulse,s=>{if(session===epoch&&me?.active&&me.role!=='viewer')el('result').textContent=s.exists()?'测试码：'+s.data().code:'已连接'},()=>{})
-  stop=()=>{watch();pulseOff()}
+  stop=()=>{watch();viewOff()}
  })
- el('send').onclick=async()=>{
-  if(!ready)return
-  const session=epoch,code=crypto.randomUUID().slice(0,8).toUpperCase()
-  el('send').disabled=true;mark('write','等待服务器确认')
-  try{await setDoc(pulse,{code,at:serverTimestamp()});if(session===epoch)mark('write','已确认 · '+code,true)}
-  catch(e){if(session===epoch){mark('write','失败');report(e)}}
-  finally{if(session===epoch)el('send').disabled=!ready}
- }
 }
 start().catch(e=>{mark('host','读取失败');report(e)})
