@@ -101,7 +101,7 @@ async function restore(input) {
         throw Error("版本或关联记录不兼容");
       if (
         !confirm(
-          "导入文件保存计数 " +
+          "仅虚构资料。预览备份：项目 " + a.p.length + "，成员 "+a.m.length+"，相机 "+a.c.length+"。保存到云端才会共享。备份计数 " +
             a.rev +
             "，当前保存计数 " +
             db.rev +

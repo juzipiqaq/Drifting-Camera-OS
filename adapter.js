@@ -28,5 +28,10 @@ export function adapter(db){
   tx.set(shared,{version,uid,at,manifest,log:log.id})
   return ()=>{for(const r of writes)cache.set(r.type+':'+r.key,r)}
  }
- return {read,commit}
+ function accept(row){
+  if(!row.manifest){cache.clear();return}
+  const refs=new Map(JSON.parse(row.manifest).map(([t,k,id])=>[t+':'+k,id]))
+  cache=new Map(split(JSON.parse(row.payload)).map(([t,k,value])=>[t+':'+k,{value,id:refs.get(t+':'+k)}]))
+ }
+ return {read,commit,accept}
 }
