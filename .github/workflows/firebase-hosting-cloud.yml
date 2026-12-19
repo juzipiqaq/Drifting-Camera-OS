@@ -2,9 +2,9 @@ name: Firebase Hosting - cloud beta
 on:
   push:
     branches: [cloud-beta]
-  workflow_dispatch:
 permissions:
   contents: read
+  id-token: write
 concurrency:
   group: driftingcamera-cloud-beta
   cancel-in-progress: false
@@ -26,9 +26,12 @@ jobs:
           for f in ('index.html','workspace.html','app.js','logo.jpg'):
               assert pathlib.Path('public',f).is_file()
           PY
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: projects/203389351111/locations/global/workloadIdentityPools/github-actions/providers/github
+          service_account: github-actions-deploy@drifting-camera-os.iam.gserviceaccount.com
       - uses: FirebaseExtended/action-hosting-deploy@v0
         with:
-          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_DRIFTING_CAMERA_OS }}
           projectId: drifting-camera-os
           target: driftingcamera
           channelId: live
