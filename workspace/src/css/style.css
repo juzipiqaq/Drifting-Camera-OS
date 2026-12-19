@@ -399,3 +399,16 @@ main:has(.rosterTools){padding-bottom:135px}
 .routeProject+p{margin:4px 0 10px}
 .phoneRow{display:grid;grid-template-columns:minmax(130px,1fr) minmax(0,2fr);gap:6px 12px}.phoneRow label{min-width:0}.phoneRow small{grid-column:1/-1}.phoneRow small:empty{display:none}
 @media(max-width:510px){.phoneRow{grid-template-columns:minmax(0,1fr)}}
+
+@media screen{
+html.night{color-scheme:dark;background:#10141b}
+.night body{background:#10141b;color:#e4eaf2;--ink:#e4eaf2;--muted:#adbbce}
+.night :is(aside,dialog,section,article,.card,.panel,.box,.project,.member,.cam,.modal,.projectCard,.tile,.stat,.sheet,.toolbar,table,thead,tbody,tr,th,td,input,textarea,select,option,details,summary,.rowCard,.popup,.tabs,.fields,.filters,.item){background-color:#1c2430!important;color:#e0e8f3!important;border-color:#384759!important}
+.night :is(small,label,p,.muted,.hint,nav button){color:#b4c2d6!important}
+.night button:not(.primary,.on,.danger,.active){background:#273447;color:#c6dfff;border-color:#40516a}
+.night nav button.on,.night .primary{background:#2264cb;color:white}
+.night dialog::backdrop{background:#0009}
+.night :is(svg,canvas){background:#dae4ef;border-radius:12px}
+.night a{color:#84bfff}
+}
+@media screen{.night .glassHero:before{background:linear-gradient(110deg,#142030ef,#152134b0)}.night :is(.stats>*,.mapbar,.queryBar,.sortbar,.geoPicker,.yearTags label,.route,.release,.line,.memberTabs,.statusGroup,.yearEditor){background-color:#202d3c;color:#e4eaf2;border-color:#435269}.night .glassHero :is(small,b,h2){color:#eef4ff}.night .map svg,.night .pan svg{filter:invert(.87) hue-rotate(180deg)}}

@@ -1,8 +1,9 @@
 if(parent!==window){
  window.addEventListener('message',e=>{
-  if(e.source!==parent||e.data!=='connect053'||!e.ports[0]||cloudPort)return
+  if(e.source!==parent||e.data!=='connect054'||!e.ports[0]||cloudPort)return
   cloudPort=e.ports[0]
   cloudPort.onmessage=({data})=>{
+   if(typeof data?.theme==='boolean'){document.documentElement.classList.toggle('night',data.theme);return}
    if(data==='export')return backup()
    if(data==='blank')return clearAll()
    if(data==='saved'){manualOnly=false;return}
@@ -17,5 +18,5 @@ if(parent!==window){
   }
   cloudPort.postMessage('ready')
  })
- parent.postMessage('ready053','*')
+ parent.postMessage('ready054','*')
 }
