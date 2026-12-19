@@ -1,6 +1,18 @@
 rules_version = '2';
 service cloud.firestore {
  match /databases/{database}/documents {
+  match /betaWorkspaces/shared {
+   function valid() {
+    let d = request.resource.data;
+    return tester() && d.keys().hasOnly(['version','payload','uid','at'])
+      && d.uid == request.auth.uid && d.at == request.time
+      && d.payload is string && d.payload.toUtf8().size() <= 900000
+      && d.version is int;
+   }
+   allow get: if tester();
+   allow create: if valid() && request.resource.data.version == 1;
+   allow update: if valid() && request.resource.data.version == resource.data.version + 1;
+  }
   function tester() {
    return request.auth != null && exists(/databases/$(database)/documents/testers/$(request.auth.uid));
   }

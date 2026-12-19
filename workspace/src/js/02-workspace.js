@@ -2,6 +2,7 @@ function save() {
   for(const m of db.m)if(!m.deleted&&participated(m))m.everJoined=true;db.rev++;
   try {
     storage.setItem(key, JSON.stringify(db));
+    cloudPort?.postMessage({draft:JSON.stringify(db)});
   } catch {
     alert("临时保存失败，请导出测试工程。");
   }
@@ -26,7 +27,7 @@ function render() {
     )
     .join("");
   $("#info").textContent =
-    "临时测试工作区 · 修改计数 " + db.rev + "　不上传业务数据";
+    "当前草稿 · 修改计数 " + db.rev + "　请手动保存到云端";
   let p = project(),
     a = scoped()?scopeCams():cams(),
     top =
