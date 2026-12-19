@@ -6,7 +6,7 @@ for f in ['style.css','geo.js','asia.js','us.js','world.js']:
     s=s.replace('@@'+f,Path(('src/css/' if f.endswith('.css') else 'assets/data/')+f).read_text())
 s=s.replace('@@app.js','\n'.join(f.read_text() for f in sorted(Path('src/js').glob('*.js'))))
 import base64
-s=s.replace('@@logo',base64.b64encode(Path('assets/images/logo-000.jpg').read_bytes()).decode())
+s=s.replace('@@logo',base64.b64encode(Path('../public/brand.png').read_bytes()).decode())
 import re,json
 s=s.replace("@@skill",json.dumps(Path("docs/Drift-Import-V0.1.0.txt").read_text(),ensure_ascii=False))
 releases=[]

@@ -3,7 +3,9 @@ export function preview(a,choices){
  const members=new Map(a.m.map(m=>[m.id,m]))
  return a.p.flatMap(p=>{
   const opt=choices.find(o=>o.id===p.id)
-  if(!opt||!opt.title?.trim())return []
+  if(!opt||opt.enabled===false)return []
+  const title=(opt.auto?p.name:opt.title)?.trim()
+  if(!title)return []
   const cameras=a.c.filter(c=>c.pid===p.id).map((c,i)=>{
    const cities=c.ids.map(id=>{
     const m=members.get(id),slot=c.addressSlots?.[id]
@@ -19,9 +21,14 @@ export function preview(a,choices){
     lab:['冲扫中','已返图','已归档'].includes(c.digital)?c.digital:'待冲扫',
     pub:['整理中','待发布','已发布'].includes(c.pub)?c.pub:'未发布'}
   })
-  return [{title:opt.title.trim().slice(0,48),cameras}]
+  const ids=new Set(a.c.filter(c=>c.pid===p.id).flatMap(c=>c.ids))
+  const count=fn=>a.m.filter(m=>!m.deleted&&fn(m)).length
+  const date=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)?d:''
+  return [{title:title.slice(0,100),cameras,code:Object.hasOwn(types,p.code)?p.code:'',
+   start:date(p.start),end:date(p.end),members:count(m=>m.projects?.includes(p.id)),assigned:count(m=>ids.has(m.id))}]
  })
 }
+const types={SP:['春季','#137750','#def5e8'],SU:['夏季','#905b00','#fff1c7'],AU:['秋季','#a4401b','#ffe6d9'],WI:['冬季','#2868b6','#e0efff'],EX:['快闪 / 外派','#a22f69','#fde3ef'],TEST:['测试','#7343bb','#eee5ff']}
 export function board(el,projects){
  const tabs=['项目管理','相机与物流','漂流地图','Film Lab 冲扫','发布管理']
  const target=el('viewBody')
@@ -29,17 +36,44 @@ export function board(el,projects){
  function node(parent,tag,text){
   const x=document.createElement(tag);x.textContent=text;parent.append(x);return x
  }
+ const list=[...projects].sort((a,b)=>(b.start||'').localeCompare(a.start||''))
+ let selected=list.find(p=>p.title===target.dataset.focus)
  function paint(){
   target.dataset.tab=index;target.replaceChildren()
   const nav=node(target,'nav','')
-  tabs.forEach((t,i)=>{const b=node(nav,'button',t);b.className=i===index?'primary':'';b.onclick=()=>{index=i;paint()}})
+  tabs.forEach((t,i)=>{const b=node(nav,'button',t);b.className=i===index?'primary':'';b.onclick=()=>{index=i;selected=null;paint()}})
+  if(selected){
+   const back=node(target,'button','‹  全部项目')
+   back.onclick=()=>{selected=null;paint()}
+  }else node(target,'h1',tabs[index])
+  target.dataset.focus=selected?.title||''
   if(!projects.length)node(target,'p','暂未开放项目，请联系超级管理员。')
-  for(const p of projects){
-   const card=node(target,'section','')
-   node(card,'h2',p.title)
+  for(const p of selected?[selected]:list){
    const cs=p.cameras
-   if(!index||!cs.length){node(card,'p',cs.length+' 台相机 · '+cs.filter(c=>c.pub==='已发布').length+' 台已发布');continue}
-   if(index===2){
+   if(!index){
+    const tile=node(target,selected?'section':'button','')
+    tile.className='vcard'
+    const [label,fg,bg]=types[p.code]||['项目','#305176','#dfedff']
+    const tag=node(tile,'span',label);tag.className='tag57';tag.style.color=fg;tag.style.background=bg
+    node(tag,'span',p.code||'')
+    const name=node(tile,'span','');name.className='vname'
+    node(name,'b',p.title)
+    node(name,'small',p.start?(p.start+(p.end?' 至 '+p.end:' 起')):'')
+    const stats=node(tile,'span','');stats.className='vstats'
+    for(const [k,v] of [['项目总人数',p.members],['已分配人数',p.assigned],['本项目相机数',cs.length],['已发布',cs.filter(c=>c.pub==='已发布').length]]){
+     if(v==null)continue
+     const stat=node(stats,'span','');node(stat,'small',k);node(stat,'b',v)
+    }
+    if(!selected){
+     node(tile,'span','›').className='arrow57'
+     tile.onclick=()=>{selected=p;paint();target.querySelector('button:not(nav button)')?.focus();window.scrollTo(0,0)}
+     continue
+    }
+   }
+   const card=node(target,'section','')
+   node(card,'h2',selected?'相机与物流':p.title)
+   if(!cs.length){node(card,'p','暂无相机');continue}
+   if(index===2||(selected&&cs.some(c=>c.route.length>1))){
     const routes=cs.map(c=>c.route.filter(n=>Object.hasOwn(points,n))).filter(r=>r.length>1)
     if(!routes.length){node(card,'p','暂无已开放的城市路线');continue}
     const xy=routes.flat().map(n=>points[n]),xs=xy.map(a=>a[0]),ys=xy.map(a=>a[1])
@@ -56,7 +90,7 @@ export function board(el,projects){
    for(const c of cs){
     const row=node(card,'div','');row.className='rail'
     node(row,'b','相机 '+String(c.number).padStart(2,'0'))
-    node(row,'span',[null,c.status,c.route.join(' → ')||'未开放',c.lab,c.pub][index])
+    node(row,'span',[ [c.status,c.lab,c.pub,c.route.join(' → ')].filter(Boolean).join(' · '),c.status,c.route.join(' → ')||'未开放',c.lab,c.pub][index])
    }
   }
  }
