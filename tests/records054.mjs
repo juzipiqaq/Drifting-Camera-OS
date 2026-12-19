@@ -1,4 +1,4 @@
-import {split,join,plan} from '../records.js'
+import {split,join,plan} from '../src/records.js'
 import assert from 'node:assert/strict'
 const x={schema:1,id:'a',rev:2,p:[{id:'p',note:'x'}],m:[{id:'m',phone:'test',otherAddress:{phone:'2'}}],c:[{pid:'p',id:'c',ids:['m'],legs:[{state:'a'}],addressSlots:{m:2}}],images:{a:'a'}}
 assert.deepEqual(join(split(x)),x)

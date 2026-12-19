@@ -1,4 +1,4 @@
-import {merge,recover,removed} from '../collab.js'
+import {merge,recover,removed} from '../src/collab.js'
 import assert from 'node:assert/strict'
 const b={schema:1,id:'x',rev:1,p:[{id:'p'}],m:[{id:'m',projects:['p']}],c:[{id:'c',pid:'p',ids:['m']}],images:{}}
 const l=structuredClone(b),r=structuredClone(b)

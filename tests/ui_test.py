@@ -22,7 +22,7 @@ const signOut=async()=>{fakeAuth.currentUser=null;authCb(null)};
 window.simAllow=()=>snapCb({metadata:{fromCache:false,hasPendingWrites:false},exists:()=>false});
 window.simDeny=()=>errCb({code:'permission-denied'});
 """
-src=mock+'\n'+'\n'.join(x for x in (root/'client.js').read_text().splitlines() if not x.startswith('import '))
+src=mock+'\n'+'\n'.join(x for x in (root/'src/client.js').read_text().splitlines() if not x.startswith('import '))
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
     t=b.new_page(viewport={'width':1400,'height':900});t.set_default_timeout(5000)

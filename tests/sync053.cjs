@@ -1,4 +1,4 @@
-const vm=require('vm'),assert=require('assert'),src=require('fs').readFileSync('client.js','utf8')
+const vm=require('vm'),assert=require('assert'),src=require('fs').readFileSync('src/client.js','utf8')
 let store={},watch=[]
 const snapshot=k=>({metadata:{},exists:()=>!!store[k],data:()=>store[k]})
 function session(){

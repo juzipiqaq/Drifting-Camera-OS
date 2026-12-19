@@ -2,7 +2,7 @@
 import {readFileSync} from 'node:fs'
 import {webcrypto} from 'node:crypto'
 import {isDeepStrictEqual} from 'node:util'
-import {plan,split,join} from './records.js'
+import {plan,split,join} from '../src/records.js'
 const {subtle}=webcrypto
 try{
  const o=JSON.parse(readFileSync(process.argv[2],'utf8'))

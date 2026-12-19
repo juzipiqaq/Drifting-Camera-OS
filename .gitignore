@@ -8,3 +8,9 @@ node_modules/
 .DS_Store
 
 gha-creds-*.json
+*.pem
+*.p12
+*.key
+backups/
+*.zip
+__pycache__/

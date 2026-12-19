@@ -1,4 +1,4 @@
-import {adapter} from '../adapter.js'
+import {adapter} from '../src/adapter.js'
 import {initializeApp} from 'firebase/app'
 import {getFirestore} from 'firebase/firestore'
 import assert from 'node:assert/strict'

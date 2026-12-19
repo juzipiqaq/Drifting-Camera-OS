@@ -1,5 +1,5 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
-const source=fs.readFileSync('client.js','utf8').split('\n').filter(x=>!x.startsWith('import ')).join('\n');
+const source=fs.readFileSync('src/client.js','utf8').split('\n').filter(x=>!x.startsWith('import ')).join('\n');
 const elements=new Map();
 const el=id=>{if(!elements.has(id))elements.set(id,{disabled:true,hidden:false,dataset:{},value:'',textContent:'',src:''});return elements.get(id)};
 const auth={currentUser:null};let authCb,snapCb,errCb;
