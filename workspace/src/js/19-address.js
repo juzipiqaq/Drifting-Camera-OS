@@ -1,5 +1,5 @@
 function addressData(m){
- return Object.fromEntries(['phone','country','province','city','usCity','zip','address','address2'].map(k=>[k,(m?.[k]||'').trim()]))
+ return Object.fromEntries(['phone','country','province','city','usCity','zip','address','address2'].map(k=>[k,String(m?.[k]??'').trim()]))
 }
 function addressAt(m,n){
  return !n||Number(n)===(m?.currentSlot||1)?m:m?.otherAddress
@@ -14,7 +14,7 @@ function setupAddresses(m){
  function capture(){
   const a=slots[viewing]=addressData(Object.fromEntries(Object.keys(slots[1]).map(k=>[k,el(k).value])))
   a.phone=phoneInfo(a.phone,$('#dialCode').value||dialRegion(a.country)).phone
-  if(a.country!=='美国')a.usCity=a.zip=''
+  if(a.country!=='美国')a.usCity=''
  }
  function refresh(){
   check.checked=viewing===D.activeAddress;check.disabled=check.checked
@@ -34,6 +34,14 @@ function setupAddresses(m){
   })
  }
  D.activeAddress=active;check.onchange=()=>{D.activeAddress=viewing;refresh()};refresh()
+ D.importSlots=m=>{
+  slots[1]=addressData(addressAt(m,1));slots[2]=addressData(addressAt(m,2))
+  D.activeAddress=viewing=m.currentSlot
+  const a=slots[viewing]
+  el('country').value=a.country;setRegions(a.province,a.city);el('city').value=a.city
+  for(const k of ['phone','address','address2','usCity','zip'])el(k).value=a[k]
+  syncPhone(true,true);$('#copyFallback').hidden=true;$('#copyFallback').value='';$('#copyStatus').textContent='请核对收件信息';refresh()
+ }
  D.collectAddresses=v=>{
   capture()
   const a=slots[D.activeAddress],other=slots[3-D.activeAddress]

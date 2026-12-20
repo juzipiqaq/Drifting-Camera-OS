@@ -7,6 +7,7 @@ function toggleStar(i){db.m[i].starred=!db.m[i].starred;save()}
 function noteBlock(x){return x.note?.trim()?'<div class=cardNote>'+esc(x.note)+'</div>':''}
 function urgentTitle(c){return c.urgent?'<span class=urgentTitle>加急</span> ':''}
 const columns='姓|名|手机号|邮箱|微信昵称|微信号|申请年份|毕业年份|年级|加入时间|主动报名|成员类别|成员状态|参与年份|国家|地区|城市|邮编|地址一|地址二|活动项目|星标|备注'.split('|')
+const cols58=[...columns.slice(0,18),'地址一行1','地址一行2',...columns.slice(20),'现用地址','地址二电话','地址二国家','地址二地区','地址二城市','地址二邮编','地址二行1','地址二行2']
 const importSkill=@@skill
 function downloadSkill(){download('漂流相机_成员导入Skill.txt','\uFEFF'+importSkill,'text/plain;charset=utf-8')}
 function isTemplate(){return /^\s*\{/.test($('#paste').value)||$('#paste').value.includes('|')}
@@ -14,12 +15,13 @@ function readRecord(line){
  if(line.trim().startsWith('{'))throw Error('请使用新版竖线模板')
  if(line.includes('\n'))throw Error('单人导入只能粘贴一行')
  const values=line.trim().split('|')
- if(values.length!==columns.length)throw Error('需要 '+columns.length+' 列，当前 '+values.length+' 列；空栏保留分隔符')
+ if(values.length!==columns.length&&values.length!==cols58.length)throw Error('需要 31 或旧版 23'+' 列，当前 '+values.length+' 列；空栏保留分隔符')
  const record={}
  columns.forEach((k,i)=>{
   const value=values[i].trim()
   if(value)record[k]=['参与年份','活动项目'].includes(k)?value.split(/[,，、]/).map(x=>x.trim()).filter(Boolean):value
  })
+ if(values.length===31)record.dual=values.slice(23).map(x=>x.trim())
  return record
 }
 function locationName(m){

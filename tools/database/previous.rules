@@ -1,0 +1,73 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function hasRole(roles) {
+   let r = get(/databases/$(database)/documents/staff054/$(request.auth.uid)).data;
+   return r.active == true && r.role in roles;
+  }
+  function owner(){return request.auth != null && hasRole(['owner']);}
+  function editor(){return request.auth != null && hasRole(['owner','admin']);}
+  match /staff054/{uid} {
+   allow get: if request.auth != null && (uid == request.auth.uid || owner());
+   allow list: if owner();
+   function valid(){
+    let d=request.resource.data;
+    return d.keys().hasOnly(['name','icon','role','active']) && d.name is string && d.name.size()>0
+     && d.name.size()<=24 && d.icon is string && d.icon.size()<=12 && d.active is bool && d.role in ['admin','viewer'];
+   }
+   allow create: if owner() && valid();
+   allow update: if owner() && resource.data.role != 'owner' && valid();
+  }
+  match /betaWorkspaces/shared { allow get: if owner(); }
+  match /sharing056/settings {
+   allow get: if editor();
+   allow create,update: if owner() && request.resource.data.keys().hasOnly(['config']) && request.resource.data.config is string && request.resource.data.config.size()<60000;
+  }
+  match /viewer056/dashboard {
+   allow get: if request.auth != null && hasRole(['owner','admin','viewer']);
+   allow create,update: if editor() && (owner() || (head().at==request.time && head().uid==request.auth.uid && exists(/databases/$(database)/documents/sharing056/settings)))
+    && request.resource.data.keys().hasOnly(['version','data']) && request.resource.data.version==head().version
+    && request.resource.data.data is string && request.resource.data.data.toUtf8().size()<800000;
+  }
+  function head(){return getAfter(/databases/$(database)/documents/heads054/shared).data;}
+  function slot(v){return ['a','b','c','d','e'][v % 5];}
+  match /summary054/counts {
+   allow get: if editor();
+   allow create,update: if editor() && request.resource.data.keys().hasOnly(['version','projects','members','cameras'])
+    && request.resource.data.projects is int && request.resource.data.members is int && request.resource.data.cameras is int
+    && request.resource.data.version == head().version && head().at == request.time;
+  }
+  match /audit054/{id}{
+   allow read: if owner();
+   allow create: if editor() && head().log==id && head().at==request.time && request.resource.data.at==request.time
+    && request.resource.data.uid==request.auth.uid && request.resource.data.version==head().version
+    && request.resource.data.changes is int && request.resource.data.keys().hasOnly(['changes','uid','at','version']);
+  }
+  match /records054/{kind}/items/{id}{
+   allow get: if editor();
+   allow create: if editor() && kind in ['projects','members','contacts','cameras','logistics','settings','pictures']
+    && request.resource.data.keys().hasOnly(['value']) && request.resource.data.value is string
+    && request.resource.data.value.toUtf8().size()<=900000 && head().at==request.time && head().uid==request.auth.uid;
+  }
+  match /history054/{id}{
+   allow get: if owner();
+   allow create,update: if editor() && id==slot(request.resource.data.version)
+    && request.resource.data==get(/databases/$(database)/documents/heads054/shared).data
+    && head().version==request.resource.data.version+1;
+  }
+  match /heads054/shared {
+   allow get: if editor();
+   function valid(){
+    let d=request.resource.data;
+    return editor() && d.keys().hasOnly(['version','manifest','at','uid','log'])
+     && d.uid==request.auth.uid && d.at==request.time && d.version is int && d.manifest is string
+     && d.manifest.toUtf8().size()<=800000 && d.log.matches('[A-Za-z0-9]{20}')
+     && getAfter(/databases/$(database)/documents/audit054/$(d.log)).data.at==request.time
+     && getAfter(/databases/$(database)/documents/summary054/counts).data.version==d.version;
+   }
+   allow create: if owner() && valid() && request.resource.data.version==1;
+   allow update: if valid() && request.resource.data.version==resource.data.version+1
+    && getAfter(/databases/$(database)/documents/history054/$(slot(resource.data.version))).data==resource.data;
+  }
+ }
+}

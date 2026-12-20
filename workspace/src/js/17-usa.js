@@ -6,7 +6,7 @@ function stateName(v){
 function usFields(){
  const us=el('country').value==='美国'
  el('province').parentElement.hidden=simple(el('country').value);el('city').parentElement.hidden=us||simple(el('country').value)
- for(const k of ['usCity','zip'])el(k).parentElement.hidden=!us;addressLayout()
+ for(const k of ['usCity'])el(k).parentElement.hidden=!us;addressLayout()
 }
 function usMap(lit,finished,shooting){
  return Object.entries(usStates).map(([n,[code,en,x,y,d]])=>{

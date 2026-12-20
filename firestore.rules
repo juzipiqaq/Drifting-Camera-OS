@@ -2,12 +2,12 @@ rules_version = '2';
 service cloud.firestore {
  match /databases/{database}/documents {
   function hasRole(roles) {
-   let r = get(/databases/$(database)/documents/staff054/$(request.auth.uid)).data;
+   let r = get(/databases/$(database)/documents/roles/$(request.auth.uid)).data;
    return r.active == true && r.role in roles;
   }
   function owner(){return request.auth != null && hasRole(['owner']);}
   function editor(){return request.auth != null && hasRole(['owner','admin']);}
-  match /staff054/{uid} {
+  match /roles/{uid} {
    allow get: if request.auth != null && (uid == request.auth.uid || owner());
    allow list: if owner();
    function valid(){
@@ -18,56 +18,84 @@ service cloud.firestore {
    allow create: if owner() && valid();
    allow update: if owner() && resource.data.role != 'owner' && valid();
   }
-  match /betaWorkspaces/shared { allow get: if owner(); }
-  match /sharing056/settings {
-   allow get: if editor();
-   allow create,update: if owner() && request.resource.data.keys().hasOnly(['config']) && request.resource.data.config is string && request.resource.data.config.size()<60000;
+  match /profiles/{uid}{
+   allow get: if request.auth!=null && (request.auth.uid==uid || owner());
+   allow list: if owner();
+   allow create,update: if request.auth!=null && request.auth.uid==uid
+     && request.resource.data.keys().hasOnly(['nickname','photo'])
+     && request.resource.data.nickname is string && request.resource.data.nickname.size()>0 && request.resource.data.nickname.size()<=24
+     && request.resource.data.photo is string && request.resource.data.photo.size()<48000;
   }
-  match /viewer056/dashboard {
-   allow get: if request.auth != null && hasRole(['owner','admin','viewer']);
-   allow create,update: if editor() && (owner() || (head().at==request.time && head().uid==request.auth.uid && exists(/databases/$(database)/documents/sharing056/settings)))
+  match /accessRequests/{uid}{
+   function applicant(){
+    let d=request.resource.data;
+    return request.auth.uid==uid && !exists(/databases/$(database)/documents/roles/$(uid))
+     && d.keys().hasOnly(['name','email','verified','status','at']) && d.status=='pending'
+     && d.email==request.auth.token.email && d.verified==request.auth.token.email_verified
+     && d.name is string && d.name.size()>0 && d.name.size()<=24 && d.at==request.time;
+   }
+   allow get: if request.auth!=null && (request.auth.uid==uid || owner());
+   allow list: if owner();
+   allow create: if request.auth!=null && applicant();
+   allow update: if request.auth!=null && resource.data.status=='pending' &&
+    ((request.auth.uid==uid && applicant()) || (owner() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+     && (request.resource.data.status=='rejected' || (request.resource.data.status=='approved' && resource.data.verified==true
+       && getAfter(/databases/$(database)/documents/roles/$(uid)).data.active==true))));
+  }
+  match /presence/{uid}{
+   allow read: if editor();
+   allow create,update: if editor() && uid==request.auth.uid && request.resource.data.keys().hasOnly(['name','at']) && request.resource.data.at==request.time && request.resource.data.name is string && request.resource.data.name.size()<=24;
+  }
+  match /sharingPolicies/settings {
+   allow get: if editor();
+   allow create,update: if owner() && request.resource.data.keys().hasOnly(['config','readers']) && request.resource.data.readers is list && request.resource.data.config is string && request.resource.data.config.size()<60000;
+  }
+  match /viewerBoards/{uid} {
+   allow get: if request.auth != null && uid==request.auth.uid && hasRole(['viewer']) && (resource==null || resource.data.data=='[]' || uid in get(/databases/$(database)/documents/sharingPolicies/settings).data.readers);
+   allow create,update: if editor() && (owner() || (head().at==request.time && head().uid==request.auth.uid && uid in get(/databases/$(database)/documents/sharingPolicies/settings).data.readers))
     && request.resource.data.keys().hasOnly(['version','data']) && request.resource.data.version==head().version
     && request.resource.data.data is string && request.resource.data.data.toUtf8().size()<800000;
   }
-  function head(){return getAfter(/databases/$(database)/documents/heads054/shared).data;}
+  function head(){return getAfter(/databases/$(database)/documents/workspaces/shared).data;}
   function slot(v){return ['a','b','c','d','e'][v % 5];}
-  match /summary054/counts {
+  match /summaries/counts {
    allow get: if editor();
    allow create,update: if editor() && request.resource.data.keys().hasOnly(['version','projects','members','cameras'])
     && request.resource.data.projects is int && request.resource.data.members is int && request.resource.data.cameras is int
     && request.resource.data.version == head().version && head().at == request.time;
   }
-  match /audit054/{id}{
+  match /auditLogs/{id}{
    allow read: if owner();
    allow create: if editor() && head().log==id && head().at==request.time && request.resource.data.at==request.time
     && request.resource.data.uid==request.auth.uid && request.resource.data.version==head().version
-    && request.resource.data.changes is int && request.resource.data.keys().hasOnly(['changes','uid','at','version']);
+    && request.resource.data.changes is int && request.resource.data.keys().hasOnly(['changes','uid','at','version','details']);
   }
-  match /records054/{kind}/items/{id}{
-   allow get: if editor();
-   allow create: if editor() && kind in ['projects','members','contacts','cameras','logistics','settings','pictures']
+  match /{kind}/{id}{
+   function bucket(){return kind in ['projects','members','memberContacts','cameras','shipments','workspaceSettings','media'];}
+   allow get: if bucket() && editor();
+   allow create: if bucket() && editor()
     && request.resource.data.keys().hasOnly(['value']) && request.resource.data.value is string
     && request.resource.data.value.toUtf8().size()<=900000 && head().at==request.time && head().uid==request.auth.uid;
   }
-  match /history054/{id}{
+  match /snapshots/{id}{
    allow get: if owner();
    allow create,update: if editor() && id==slot(request.resource.data.version)
-    && request.resource.data==get(/databases/$(database)/documents/heads054/shared).data
+    && request.resource.data==get(/databases/$(database)/documents/workspaces/shared).data
     && head().version==request.resource.data.version+1;
   }
-  match /heads054/shared {
+  match /workspaces/shared {
    allow get: if editor();
    function valid(){
     let d=request.resource.data;
     return editor() && d.keys().hasOnly(['version','manifest','at','uid','log'])
      && d.uid==request.auth.uid && d.at==request.time && d.version is int && d.manifest is string
      && d.manifest.toUtf8().size()<=800000 && d.log.matches('[A-Za-z0-9]{20}')
-     && getAfter(/databases/$(database)/documents/audit054/$(d.log)).data.at==request.time
-     && getAfter(/databases/$(database)/documents/summary054/counts).data.version==d.version;
+     && getAfter(/databases/$(database)/documents/auditLogs/$(d.log)).data.at==request.time
+     && getAfter(/databases/$(database)/documents/summaries/counts).data.version==d.version;
    }
    allow create: if owner() && valid() && request.resource.data.version==1;
    allow update: if valid() && request.resource.data.version==resource.data.version+1
-    && getAfter(/databases/$(database)/documents/history054/$(slot(resource.data.version))).data==resource.data;
+    && getAfter(/databases/$(database)/documents/snapshots/$(slot(resource.data.version))).data==resource.data;
   }
  }
 }

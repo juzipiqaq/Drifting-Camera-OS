@@ -46,7 +46,8 @@ function setupEntry(m){
 }
 const rosterFields={姓:'family',名:'given',手机号:'phone',微信号:'wx',微信昵称:'nick',邮箱:'email',申请年份:'apply',毕业年份:'grad',年级:'level',加入时间:'joined',主动报名:'signup',成员类别:'role',成员状态:'override',参与年份:'years',国家:'country',地区:'province',城市:'city',邮编:'zip',地址一:'address',地址二:'address2',活动项目:'projects',星标:'starred',备注:'note'}
 function parseRow(line){
- const raw=readRecord(line)
+ const raw=readRecord(line),dual=raw.dual
+ delete raw.dual
  if(!raw||Array.isArray(raw)||typeof raw!=='object')throw Error('请按模板填写')
  const m={id:uid(),projects:[],years:[],role:'参与人员',override:'',city:'',country:'',province:'',address:'',address2:'',phone:'',wx:''}
  for(const [key,val] of Object.entries(raw)){
@@ -74,6 +75,21 @@ function parseRow(line){
  if(m.years.some(y=>!/^\d{4}$/.test(y)))throw Error('参与年份须为四位')
  m.projects=m.projects.map(t=>{const ps=db.p.filter(p=>p.name===t);if(ps.length!==1)throw Error('项目不存在或重名：'+t);return ps[0].id})
  suggestYear(m,m.joined?.slice(0,4));m.projects.forEach(id=>suggestYear(m,projectYear(id)))
+ normalizeAddress58(m)
+ if(dual){
+  const [slot,phone,country,province,city,zip,address,address2]=dual
+  if(slot&&!['1','2'].includes(slot))throw Error('现用地址应为 1 或 2')
+  const other={phone,country,province,city,zip,address,address2,usCity:''}
+  normalizeAddress58(other)
+  m.currentSlot=Number(slot||1)
+  if(m.currentSlot===2){
+   if(![country,province,city,zip,address,address2].some(Boolean))throw Error('地址二为空，不能设为现用')
+   m.otherAddress=addressData(m);Object.assign(m,other)
+  }else m.otherAddress=other
+ }
+ return m
+}
+function normalizeAddress58(m){
  if(['USA','US','United States'].includes(m.country))m.country='美国'
  if(m.country==='美国'||stateName(m.province)){
   const st=stateName(m.province)
@@ -99,15 +115,18 @@ function parseRow(line){
 function fillOne(){
  try{
   const raw=$('#paste').value.trim(),m=parseRow(raw),obj=readRecord(raw)
+  if(obj.dual&&!confirm('将按模板替换表单内两套收件地址及电话，空栏也会清空。继续？'))return
   for(const [key,k] of Object.entries(rosterFields)){
+   if(obj.dual&&['phone','address','address2','zip'].includes(k))continue
    if(!Object.hasOwn(obj,key)||['projects','years','province','country','city',...schoolKeys].includes(k))continue
    if(k==='starred'){el(k).checked=m.starred;continue}
    if(m[k])el(k==='given'?'name':k).value=m[k]
   }
   if(m.fixed.length){manualSchool=new Set(m.fixed);schoolKeys.forEach(k=>el(k).value=m[k])}
-  if(m.country==="美国"){el("usCity").value=m.usCity||"";el("zip").value=m.zip||""}
-  if(m.country){el('country').value=m.country;setRegions(m.province,m.city);if(!m.city)el('city').value=''}
-  if(m.phone)syncPhone(true,true)
+  if(obj.dual)D.importSlots(m)
+  else if(m.country==="美国"){el("usCity").value=m.usCity||"";el("zip").value=m.zip||""}
+  if(!obj.dual&&m.country){el('country').value=m.country;setRegions(m.province,m.city);if(!m.city)el('city').value=''}
+  if(m.phone&&!obj.dual)syncPhone(true,true)
   for(const input of D.querySelectorAll('[name=membership]'))if(m.projects.includes(input.value))input.checked=true
   m.years.forEach(tick)
   $('#oneMsg').textContent='已填入表单，请核对后保存。'
@@ -129,9 +148,9 @@ function bulkEntry(){
  $('#review').innerHTML=$('#batch').value.split(/\r?\n/).map((line,i)=>{
  if(!line.trim())return ''
  try{
- if(line.trim()===columns.join('|'))return '';const m=parseRow(line),dup=seen.some(x=>x.name===m.name||m.wx&&x.wx===m.wx||m.phone&&x.phone===m.phone)
+ if([columns,cols58].some(c=>line.trim()===c.join('|')))return '';const m=parseRow(line),dup=seen.some(x=>x.name===m.name||m.wx&&x.wx===m.wx||[m.phone,m.otherAddress?.phone].some(t=>t&&[x.phone,x.otherAddress?.phone].includes(t))||m.email&&m.email.toLowerCase()===x.email?.toLowerCase())
  seen.push(m);ready.push(m)
- return '<label class=line><input type=checkbox name=importRow value="'+(ready.length-1)+'" '+(dup?'':'checked')+'> 第 '+(i+1)+' 行 · '+esc(m.name)+'　'+esc(m.city)+' '+(dup?'疑似重复，请核对':'')+missingInfo(m)+'</label>'
+ return '<label class=line><input type=checkbox name=importRow value="'+(ready.length-1)+'" '+(dup?'':'checked')+'> 第 '+(i+1)+' 行 · '+esc(m.name)+'　'+esc(locationName(m))+(m.currentSlot?' · 现用地址'+m.currentSlot:'')+' '+(dup?'疑似重复，请核对':'')+missingInfo(m)+'</label>'
  }catch(e){return '<p role=alert>第 '+(i+1)+' 行：'+esc(e.message)+'</p>'}
  }).join('')
  submit.disabled=!ready.length

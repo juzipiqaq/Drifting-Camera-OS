@@ -8,7 +8,7 @@ s=s.replace('@@app.js','\n'.join(f.read_text() for f in sorted(Path('src/js').gl
 import base64
 s=s.replace('@@logo',base64.b64encode(Path('../public/brand.png').read_bytes()).decode())
 import re,json
-s=s.replace("@@skill",json.dumps(Path("docs/Drift-Import-V0.1.0.txt").read_text(),ensure_ascii=False))
+s=s.replace("@@skill",json.dumps(Path("docs/Drift-Import.txt").read_text(),ensure_ascii=False))
 releases=[]
 for line in Path('CHANGELOG.md').read_text().splitlines():
     if line.startswith('## '):

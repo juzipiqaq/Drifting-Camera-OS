@@ -27,7 +27,7 @@ function editM(i) {
         field("signup","微信主动报名",m.signup||"未确认",["未确认","是","否"]),
         '<div class=wide>'+field('country','国家 / 地区',m.country||(m.province||m.city?countryOf(m.province||cities[m.city]?.[2]):''),[['','请选择国家 / 地区'],...countryList],'onchange="setRegions()"')+'</div>',
         field("province","省份 / 州 / 都道府县","",[],'onchange="setCities()"'),
-        field("city","城市","",[]),field("usCity","城市（美国，选填）",m.usCity),field("zip","ZIP Code（选填）",m.zip),
+        field("city","城市","",[]),field("usCity","城市（美国，选填）",m.usCity),field("zip","邮编 / ZIP Code（选填）",m.zip),
         '<div class=wide>'+field("address","地址第一行 · 区县、街道及门牌号",m.address)+'</div>',
         '<div class=wide>'+field("address2","地址第二行 · 楼栋、单元、房间号",m.address2)+'</div>',
         field("role","成员类别",m.role||"参与人员",["参与人员","负责老师","负责人"]),field("override", "成员状态", m.override, [
@@ -47,7 +47,7 @@ function editM(i) {
       checkBindings(m,chosen)
       v.projects=chosen
       for(const k of ["name","phone","wx","address","address2"])v[k]=v[k].trim();
-      if(v.country!=='美国')v.usCity=v.zip='';v.family=v.family.trim();v.given=v.name;v.name=fullName(v);v.fixed=[...manualSchool];v.excluded=[...excludedYears]
+      if(v.country!=='美国')v.usCity='';v.family=v.family.trim();v.given=v.name;v.name=fullName(v);v.fixed=[...manualSchool];v.excluded=[...excludedYears]
       D.collectAddresses(v);
       if(v.city&&(v.country!==countryOf(v.province)||cities[v.city]?.[2]!==v.province))throw Error("请核对省份与城市");
       if (v.city && !Object.hasOwn(cities, v.city))

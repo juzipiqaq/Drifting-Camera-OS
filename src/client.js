@@ -1,3 +1,5 @@
+import {accounts} from './accounts.js'
+import {clock} from './schema.js'
 import {board,preview} from './viewer056.js'
 import {merge,removed,recover,validate} from './collab.js'
 import {adapter} from './adapter.js'
@@ -8,7 +10,7 @@ import {getDocsFromServer,collection,query,orderBy,limit,getFirestore,getDocFrom
 const el=id=>document.getElementById(id)
 function mark(id,text){if(id==='host'&&text==='读取失败')el('msg').textContent='连接失败，请刷新重试'}
 el('updates').onclick=()=>el('news').showModal()
-for(const entry of ["V0.5.7 观察员项目与账号注册\n### 团队协作\n- 观察员可浏览项目卡片、项目详情和获准展示的路线。勾选项目后默认使用当前项目名，也可设置别名。\n- 支持邮箱注册与等待授权，优化深色导航、站点图标和登录入口。","V0.5.6 自动接收与只读看板\n### 云端工作区\n- 各页面空闲时自动接收云端版本，编辑中暂缓刷新。恢复菜单分层展示。\n- 超管可按项目设置观察员展示名称，城市路线需另行开启。\n- 外观切换移至左下角，登录页新增更新记录，移除测试信号。", "V0.5.5 团队协作与数据保护\n### 工作区\n- 空闲时接收更新，冲突时可尝试按记录合并；支持当前标签页临时草稿。\n- 从近期历史找回已删记录，支持加密备份预览。仅限虚构数据。\n- 角色图标、团队权限与保存记录分栏，点击外观图标切换主题。", "V0.5.4 账号与分区存储\n### 共享测试\n- 新增 UID 授权、观察员统计与工程保存记录。\n- 拆分项目、成员、联系方式、相机、物流及图片；支持浅色、深色和跟随系统。", "V0.5.3 共享协作\n### 工作区\n- 进入后自动载入，提交后延迟保存，保留手动保存与冲突提示。\n- 整合工具栏，显示账号与修改时间；最近五份历史可恢复为草稿。", "V0.5.2 云端工作区\n### 共享测试\n- 支持手动保存、载入、版本通知及并发覆盖保护。", "V0.5.1 在线管理界面测试\n### 在线系统\n- 接入原 V0.1.0 管理界面及现有功能，登录并通过测试白名单后可进入临时工作区。\n- 保留云端联机诊断页；业务数据不上传、不保存到浏览器持久存储，刷新或退出后清空。\n- 暂停真实工程导入。保留测试工程导出；历史本地版不受影响。\n- 准备 cloud-beta 分支专用 Hosting 自动部署工作流，尚未连接 GitHub。\n- 中国大陆网络兼容性、生产权限、业务云同步仍待验证。", "V0.5.0 云端连接测试\n### 在线系统\n- 新增 Firebase Hosting、Authentication 与 Firestore 测试信号读写。\n- 通过测试人员 UID 白名单保护测试信号，支持跨设备实时监听。", "V0.1.0 双地址、项目备注与路线图导出 · 本地版\n \n### 项目管理\n\n- 新建和编辑项目时可填写多行备注，列表显示摘要，详情显示全文。\n\n### 成员档案\n\n- 手机号移至收件地址，每套地址可单独保存区号及号码。\n- 增加国际区号选择、号码格式预览及单人和批量导入识别，模板保留 23 列。\n- 美国地址按门牌街道、公寓单元、城市、州和邮编排列。\n\n- 修复成员档案「其他年份」文字被裁切的问题。\n \n### 双地址管理\n\n- 每位成员可保存两套独立收件地址，并指定现用地址。旧地址保留为地址一。\n- 新分配的相机默认使用当时的现用地址。切换现用地址不改变已分配相机的地址选择，仍可在拍摄与物流中手动修改。\n\n### 成员管理\n\n- 在名单右下角新增悬浮按钮，可一键回到顶部或直接新建成员，无需滚回工具栏。\n\n### 导航与工程保护\n\n- 所有页面增加回到顶部按钮。项目页和成员页分别提供快捷新建项目、快捷新建成员。\n- 选择导入文件前提示覆盖风险，可取消或先备份当前工程。\n\n### 漂流地图\n\n- 相机编号和状态保留在首行，所属项目独占第二行。\n\n- 优先按首位拍摄成员的地址定位，其次使用起始城市，最后使用指定首站城市。三项都无法定位时隐藏该路线。\n- 路线默认按相机编号降序排列，仍可手动切换并保存偏好。\n\n### 路线导出\n\n- 两种 SVG 路线图统一采用地图、图例和分相机路线卡片布局，按当前筛选范围自动调整地图视野。\n- 含姓名版保留隐私确认，并在图上标明仅限内部使用。\n", "V0.0.9 成员管理与全球路线 · 本地版\n\n### 项目管理\n\n- 项目列表和详情页统一按「项目总人数」「已分配人数」「本项目相机数」排列统计数据。\n\n### 成员管理\n\n- 根据姓名、昵称和窗口宽度自动调整每行卡片数量，最多四列。\n- 在页面顶部显示「筛选人数 / 总人数」，随搜索和筛选条件同步更新。\n- 按项目筛选时，列出所有带该项目标签的成员，包括尚未分配相机的成员。\n- 新增「只看已分配相机」选项，Excel 导出范围与筛选结果一致。\n- 分别用两个标签显示是否参加过项目、是否已分配相机。\n- 成员卡片直接显示备注。星标成员置顶显示，也可单独筛选。\n- 国内地址优先显示城市，海外地址保留国家名，如「美国-加利福尼亚州」「日本-东京」。\n\n### 成员档案与导入\n\n- 将手机号与邮箱、微信昵称与微信号分别放在同一行，统一日期、下拉框和年份选项的高度。\n- 移除「仅名必填」提示，将「识别」按钮移至输入框右侧，自动区分收件信息和单人模板。\n- 支持在成员管理页下载「漂流相机_成员导入Skill.txt」。\n- 单人和批量导入统一使用 23 列竖线分隔模板，更新输入框示例，移除旧版 JSON 导入。\n\n### 相机与物流\n\n- 相机档案标题优先显示所属项目，拍摄主题改为辅助信息。\n- 在基本信息中新增备注和加急选项。相机卡片直接显示备注，加急相机以红色突出显示。\n\n### 漂流地图\n\n- 新增世界地图，支持横向循环拖动。\n- 新增韩国、澳大利亚、新西兰及东南亚等国家级站点，无需选择省市。\n- 将地图移至页面顶部，按相机在下方分卡显示路线和进度。\n- 已规划的路线无需等到发货即可查看。未到达路段使用虚线，已签收路段使用实线。\n- 修复放大地图时路线过粗的问题，缩放时线宽保持为 2 px。\n\n### 路线导出\n\n- 提供脱敏和含姓名两种 SVG 路线图。两种文件均不含电话和详细地址。\n- 导出含姓名路线图前，须阅读隐私提示并确认使用权限。\n", "V0.0.8 成员录入与年度管理 · 本地版\n\n### 成员管理\n\n- 将姓名拆为「姓」和「名」，只填名即可建档，支持仅提供英文名的成员。\n- 在姓名下方显示微信昵称，未填写时显示「未填昵称」。\n- 收件地区默认为空，卡片标出尚未确认的电话、地址和微信号等信息。\n- 收件资料不完整时禁用复制按钮，补齐后可复制到快递小程序。\n- 新增微信主动报名选项，分配相机时优先安排主动报名的成员。\n- 根据相机分配记录标记「未参加过」成员。\n\n### 学业与参与年份\n\n- 申请年份、毕业年份和年级支持自动换算，也可手动修正。\n- 根据加入时间和所选项目自动勾选参与年份，保留手动取消的选择。\n\n### 名单导入与导出\n\n- 新增单人和批量文本导入，当时使用 JSON Lines 格式，后续由 V0.0.9 的顺序模板取代。\n- 支持按筛选结果导出 Excel 名单。文件不加密，导出前须确认隐私提示。\n\n### 美国线路\n\n- 新增美国 50 州及华盛顿特区的地址选项、州级地图和跨洋路线。\n- 批量导入支持州名和两字母缩写。城市与邮编可稍后补填，复制寄件资料前须补齐。\n", "V0.0.7 项目展示与寄件快捷操作\n\n### 项目管理\n\n- 固定已分配人数、相机和支出三列的位置，避免海报和金额长度影响对齐。\n- 项目详情采用毛玻璃背景，保留清晰海报缩略图，并降低背景模糊度。\n- 无海报项目使用相同外框，按季节或项目类型显示柔和底色。\n\n### 成员管理\n\n- 在收件地址页一键复制姓名、电话、省市及两行地址。浏览器限制剪贴板时提供手动复制框。\n- 成员卡片只保留年份标签，不再重复显示「参与年份」字样。\n\n### 相机与发布\n\n- 相机型号改用下拉菜单，支持内置型号和已导入工程中的历史型号。\n- 添加发布链接后，点击「查看发布内容」可在新标签页打开原文，点击卡片其他位置仍可编辑。\n\n### 导航与操作\n\n- 将发布管理移至费用分析上方，顶栏依次显示导入工程、导出工程和新建空白工作区。\n- 导入和导出按钮统一使用黑色文字，导入箭头朝下，导出箭头朝上。\n- 更新记录默认展开最新版本，历史版本可独立展开。\n\n### 问题修复\n\n- 修复搜索框输入冲突，支持输入搜索、回车和点击搜索按钮。\n- 限制页面横向回弹，保持地图缩放时地名和节点的显示大小稳定。\n", "V0.0.6 年度名单与跨国地址\n\n### 成员管理\n\n- 支持为单个成员选择多个参与年份，也可批量增减年份标签。\n- 支持组合筛选年份、状态和项目。旧档案不自动续入下一年度。\n- 修复分组中只有一人时卡片占满整行的问题。\n\n### 项目管理\n\n- 将海报移至项目名称右侧，统一列表左侧的标题位置。\n- 修复外派和测试项目无法选择年份的问题。修改年份只影响后续相机编号，不改写旧编号或自定义名称。\n\n### 地址与地图\n\n- 成员地址、相机起点、指定首站、冲扫店和物流途经地统一按国家、地区、城市逐级选择。\n- 增加日本岐阜县高山市，扩大地图拖动范围，解决日本东部无法查看的问题。\n- 按都道府县标记日本线路：灰色表示未到达，黄色表示拍摄中，绿色表示已转寄或完成。\n\n### 工作区\n\n- 将导入、导出和新建空白工作区移至全局顶栏，切换页面后仍可使用。\n", "V0.0.5 亚洲路线、项目海报与冲扫分析\n\n### 项目管理\n\n- 将「数据总览」更名为「项目管理」，新增季节、外派和测试项目筛选。\n- 根据年份和季节自动生成「2027春季」等项目名称。\n- 支持上传、展示及移除项目海报。\n\n### 成员管理\n\n- 按活跃、待确认、暂停参与和已退出分组统计人数，支持叠加项目筛选。\n\n### 相机与地图\n\n- 指定首站城市时，优先使用该城市而非首位成员的地址。\n- 外派相机默认从重庆出发。EX 后的两位城市缩写可手动修改，部分城市支持自动建议。\n- 新增亚洲、日本和新加坡视角，显示日本都道府县边界。\n- 补充日本部分城市、新加坡地区及台湾省县市选项。\n\n### 冲扫分析\n\n- 按项目显示出片率环形图，支持展开查看单台相机明细。\n- 出片率按有效照片合计除以已记录总张数计算。空白记录不计，明确填入的零张计入统计。\n\n### 工作区\n\n- 清空前显示记录数量，支持取消、先导出或勾选确认后清空。\n- 将 R 编号改为「保存计数」，新增可折叠的版本更新记录。\n", "V0.0.4 跨项目统计与工程交接\n\n### 冲扫与费用分析\n\n- Film Lab 和费用分析新增「所有项目」选项，支持查看全局汇总或单个项目。\n- 按筛选范围统计总支出、各项费用和采购均价。未填写采购价的相机不计入均价。\n\n### 档案与列表\n\n- 成员档案分为基本资料、收件地址和活动项目三个选项卡。\n- 用不同颜色区分相机、物流、冲扫和发布状态。\n- 项目支持按开始日期、名称、相机数和人数排序。各业务页分别记住当前浏览器的排序偏好。\n\n### 工程导出\n\n- 工程文件统一命名为「漂流相机_YYYYMMDD_HHmmss.drift」，时间取自导出设备的本地时钟。\n", "V0.0.3 项目名单与相机分组\n\n### 成员管理\n\n- 默认显示完整名册，「未分配」仅列出未绑定任何相机的成员。\n- 该版本按相机分配记录筛选项目成员，V0.0.9 起改为按项目标签筛选。\n- 支持在项目和成员档案两处调整项目归属。移出项目前须先解除对应的相机绑定。\n\n### 相机与发布\n\n- 相机按项目分组，紧凑卡片突出显示编号、状态、当前城市和物流进度。\n- 发布管理改用按项目分组的小卡片。\n\n### 漂流地图\n\n- 支持同时查看多个项目的漂流路线。\n", "V0.0.2 项目卡片与成员分类\n\n### 项目管理\n\n- 项目卡片按开始日期从新到旧排列，点击即可进入详情。\n- 为春、夏、秋、冬、外派和测试项目分别设置颜色与标识。\n- 在项目中可选择已有成员或新建档案，同一成员可加入多个项目。\n\n### 成员管理\n\n- 新增负责老师、负责人和参与人员三种类别。\n- 根据分配情况判断活跃或待确认状态，支持手动改为暂停参与或已退出。\n\n### 相机与地图\n\n- 相机详情按用途分栏，缩小 Film Lab 卡片，方便比较多台相机。\n- 将缩小、放大和复位按钮合并为一组。\n", "V0.0.1 空白工作区与基础管理\n\n### 项目与成员\n\n- 提供不含默认学生档案的空白工作区，支持四季项目、独立外派项目和测试项目。\n- 初版建档要求填写姓名、微信号、电话、省市和第一行地址，邮箱及第二行地址选填。\n- 支持粘贴收件信息，自动识别后可手动校正。\n- 支持单独或批量删除成员，已绑定的运单保留匿名站位。\n- 删除项目时保留全局成员档案。\n\n### 漂流流程\n\n- 关联相机采购、参与成员、分段运单、冲扫返图、费用及发布记录。\n- 漂流地图支持滚轮缩放和鼠标拖动。\n\n### 工程备份\n\n- 支持加密导入和导出工程，密码至少 8 位，须包含英文大写字母、小写字母和半角特殊符号。\n"]){
+for(const entry of ["V0.5.8 账号审批与跨时区协作\n### 团队\n- 支持昵称、头像、邮箱验证、密码找回与待审批提醒。按账号开放观察员项目。\n- 同步栏使用查看者当地时间及 UTC 偏移。优化保存延迟和活动提示。\n- Excel 与成员导入模板支持两套收件地址；旧 23 列格式继续可用。\n- Firestore 业务集合改为稳定名称，旧库只作迁移来源。","V0.5.7 观察员项目与账号注册\n### 团队协作\n- 观察员可浏览项目卡片、项目详情和获准展示的路线。勾选项目后默认使用当前项目名，也可设置别名。\n- 支持邮箱注册与等待授权，优化深色导航、站点图标和登录入口。","V0.5.6 自动接收与只读看板\n### 云端工作区\n- 各页面空闲时自动接收云端版本，编辑中暂缓刷新。恢复菜单分层展示。\n- 超管可按项目设置观察员展示名称，城市路线需另行开启。\n- 外观切换移至左下角，登录页新增更新记录，移除测试信号。", "V0.5.5 团队协作与数据保护\n### 工作区\n- 空闲时接收更新，冲突时可尝试按记录合并；支持当前标签页临时草稿。\n- 从近期历史找回已删记录，支持加密备份预览。仅限虚构数据。\n- 角色图标、团队权限与保存记录分栏，点击外观图标切换主题。", "V0.5.4 账号与分区存储\n### 共享测试\n- 新增 UID 授权、观察员统计与工程保存记录。\n- 拆分项目、成员、联系方式、相机、物流及图片；支持浅色、深色和跟随系统。", "V0.5.3 共享协作\n### 工作区\n- 进入后自动载入，提交后延迟保存，保留手动保存与冲突提示。\n- 整合工具栏，显示账号与修改时间；最近五份历史可恢复为草稿。", "V0.5.2 云端工作区\n### 共享测试\n- 支持手动保存、载入、版本通知及并发覆盖保护。", "V0.5.1 在线管理界面测试\n### 在线系统\n- 接入原 V0.1.0 管理界面及现有功能，登录并通过测试白名单后可进入临时工作区。\n- 保留云端联机诊断页；业务数据不上传、不保存到浏览器持久存储，刷新或退出后清空。\n- 暂停真实工程导入。保留测试工程导出；历史本地版不受影响。\n- 准备 cloud-beta 分支专用 Hosting 自动部署工作流，尚未连接 GitHub。\n- 中国大陆网络兼容性、生产权限、业务云同步仍待验证。", "V0.5.0 云端连接测试\n### 在线系统\n- 新增 Firebase Hosting、Authentication 与 Firestore 测试信号读写。\n- 通过测试人员 UID 白名单保护测试信号，支持跨设备实时监听。", "V0.1.0 双地址、项目备注与路线图导出 · 本地版\n \n### 项目管理\n\n- 新建和编辑项目时可填写多行备注，列表显示摘要，详情显示全文。\n\n### 成员档案\n\n- 手机号移至收件地址，每套地址可单独保存区号及号码。\n- 增加国际区号选择、号码格式预览及单人和批量导入识别，模板保留 23 列。\n- 美国地址按门牌街道、公寓单元、城市、州和邮编排列。\n\n- 修复成员档案「其他年份」文字被裁切的问题。\n \n### 双地址管理\n\n- 每位成员可保存两套独立收件地址，并指定现用地址。旧地址保留为地址一。\n- 新分配的相机默认使用当时的现用地址。切换现用地址不改变已分配相机的地址选择，仍可在拍摄与物流中手动修改。\n\n### 成员管理\n\n- 在名单右下角新增悬浮按钮，可一键回到顶部或直接新建成员，无需滚回工具栏。\n\n### 导航与工程保护\n\n- 所有页面增加回到顶部按钮。项目页和成员页分别提供快捷新建项目、快捷新建成员。\n- 选择导入文件前提示覆盖风险，可取消或先备份当前工程。\n\n### 漂流地图\n\n- 相机编号和状态保留在首行，所属项目独占第二行。\n\n- 优先按首位拍摄成员的地址定位，其次使用起始城市，最后使用指定首站城市。三项都无法定位时隐藏该路线。\n- 路线默认按相机编号降序排列，仍可手动切换并保存偏好。\n\n### 路线导出\n\n- 两种 SVG 路线图统一采用地图、图例和分相机路线卡片布局，按当前筛选范围自动调整地图视野。\n- 含姓名版保留隐私确认，并在图上标明仅限内部使用。\n", "V0.0.9 成员管理与全球路线 · 本地版\n\n### 项目管理\n\n- 项目列表和详情页统一按「项目总人数」「已分配人数」「本项目相机数」排列统计数据。\n\n### 成员管理\n\n- 根据姓名、昵称和窗口宽度自动调整每行卡片数量，最多四列。\n- 在页面顶部显示「筛选人数 / 总人数」，随搜索和筛选条件同步更新。\n- 按项目筛选时，列出所有带该项目标签的成员，包括尚未分配相机的成员。\n- 新增「只看已分配相机」选项，Excel 导出范围与筛选结果一致。\n- 分别用两个标签显示是否参加过项目、是否已分配相机。\n- 成员卡片直接显示备注。星标成员置顶显示，也可单独筛选。\n- 国内地址优先显示城市，海外地址保留国家名，如「美国-加利福尼亚州」「日本-东京」。\n\n### 成员档案与导入\n\n- 将手机号与邮箱、微信昵称与微信号分别放在同一行，统一日期、下拉框和年份选项的高度。\n- 移除「仅名必填」提示，将「识别」按钮移至输入框右侧，自动区分收件信息和单人模板。\n- 支持在成员管理页下载「漂流相机_成员导入Skill.txt」。\n- 单人和批量导入统一使用 23 列竖线分隔模板，更新输入框示例，移除旧版 JSON 导入。\n\n### 相机与物流\n\n- 相机档案标题优先显示所属项目，拍摄主题改为辅助信息。\n- 在基本信息中新增备注和加急选项。相机卡片直接显示备注，加急相机以红色突出显示。\n\n### 漂流地图\n\n- 新增世界地图，支持横向循环拖动。\n- 新增韩国、澳大利亚、新西兰及东南亚等国家级站点，无需选择省市。\n- 将地图移至页面顶部，按相机在下方分卡显示路线和进度。\n- 已规划的路线无需等到发货即可查看。未到达路段使用虚线，已签收路段使用实线。\n- 修复放大地图时路线过粗的问题，缩放时线宽保持为 2 px。\n\n### 路线导出\n\n- 提供脱敏和含姓名两种 SVG 路线图。两种文件均不含电话和详细地址。\n- 导出含姓名路线图前，须阅读隐私提示并确认使用权限。\n", "V0.0.8 成员录入与年度管理 · 本地版\n\n### 成员管理\n\n- 将姓名拆为「姓」和「名」，只填名即可建档，支持仅提供英文名的成员。\n- 在姓名下方显示微信昵称，未填写时显示「未填昵称」。\n- 收件地区默认为空，卡片标出尚未确认的电话、地址和微信号等信息。\n- 收件资料不完整时禁用复制按钮，补齐后可复制到快递小程序。\n- 新增微信主动报名选项，分配相机时优先安排主动报名的成员。\n- 根据相机分配记录标记「未参加过」成员。\n\n### 学业与参与年份\n\n- 申请年份、毕业年份和年级支持自动换算，也可手动修正。\n- 根据加入时间和所选项目自动勾选参与年份，保留手动取消的选择。\n\n### 名单导入与导出\n\n- 新增单人和批量文本导入，当时使用 JSON Lines 格式，后续由 V0.0.9 的顺序模板取代。\n- 支持按筛选结果导出 Excel 名单。文件不加密，导出前须确认隐私提示。\n\n### 美国线路\n\n- 新增美国 50 州及华盛顿特区的地址选项、州级地图和跨洋路线。\n- 批量导入支持州名和两字母缩写。城市与邮编可稍后补填，复制寄件资料前须补齐。\n", "V0.0.7 项目展示与寄件快捷操作\n\n### 项目管理\n\n- 固定已分配人数、相机和支出三列的位置，避免海报和金额长度影响对齐。\n- 项目详情采用毛玻璃背景，保留清晰海报缩略图，并降低背景模糊度。\n- 无海报项目使用相同外框，按季节或项目类型显示柔和底色。\n\n### 成员管理\n\n- 在收件地址页一键复制姓名、电话、省市及两行地址。浏览器限制剪贴板时提供手动复制框。\n- 成员卡片只保留年份标签，不再重复显示「参与年份」字样。\n\n### 相机与发布\n\n- 相机型号改用下拉菜单，支持内置型号和已导入工程中的历史型号。\n- 添加发布链接后，点击「查看发布内容」可在新标签页打开原文，点击卡片其他位置仍可编辑。\n\n### 导航与操作\n\n- 将发布管理移至费用分析上方，顶栏依次显示导入工程、导出工程和新建空白工作区。\n- 导入和导出按钮统一使用黑色文字，导入箭头朝下，导出箭头朝上。\n- 更新记录默认展开最新版本，历史版本可独立展开。\n\n### 问题修复\n\n- 修复搜索框输入冲突，支持输入搜索、回车和点击搜索按钮。\n- 限制页面横向回弹，保持地图缩放时地名和节点的显示大小稳定。\n", "V0.0.6 年度名单与跨国地址\n\n### 成员管理\n\n- 支持为单个成员选择多个参与年份，也可批量增减年份标签。\n- 支持组合筛选年份、状态和项目。旧档案不自动续入下一年度。\n- 修复分组中只有一人时卡片占满整行的问题。\n\n### 项目管理\n\n- 将海报移至项目名称右侧，统一列表左侧的标题位置。\n- 修复外派和测试项目无法选择年份的问题。修改年份只影响后续相机编号，不改写旧编号或自定义名称。\n\n### 地址与地图\n\n- 成员地址、相机起点、指定首站、冲扫店和物流途经地统一按国家、地区、城市逐级选择。\n- 增加日本岐阜县高山市，扩大地图拖动范围，解决日本东部无法查看的问题。\n- 按都道府县标记日本线路：灰色表示未到达，黄色表示拍摄中，绿色表示已转寄或完成。\n\n### 工作区\n\n- 将导入、导出和新建空白工作区移至全局顶栏，切换页面后仍可使用。\n", "V0.0.5 亚洲路线、项目海报与冲扫分析\n\n### 项目管理\n\n- 将「数据总览」更名为「项目管理」，新增季节、外派和测试项目筛选。\n- 根据年份和季节自动生成「2027春季」等项目名称。\n- 支持上传、展示及移除项目海报。\n\n### 成员管理\n\n- 按活跃、待确认、暂停参与和已退出分组统计人数，支持叠加项目筛选。\n\n### 相机与地图\n\n- 指定首站城市时，优先使用该城市而非首位成员的地址。\n- 外派相机默认从重庆出发。EX 后的两位城市缩写可手动修改，部分城市支持自动建议。\n- 新增亚洲、日本和新加坡视角，显示日本都道府县边界。\n- 补充日本部分城市、新加坡地区及台湾省县市选项。\n\n### 冲扫分析\n\n- 按项目显示出片率环形图，支持展开查看单台相机明细。\n- 出片率按有效照片合计除以已记录总张数计算。空白记录不计，明确填入的零张计入统计。\n\n### 工作区\n\n- 清空前显示记录数量，支持取消、先导出或勾选确认后清空。\n- 将 R 编号改为「保存计数」，新增可折叠的版本更新记录。\n", "V0.0.4 跨项目统计与工程交接\n\n### 冲扫与费用分析\n\n- Film Lab 和费用分析新增「所有项目」选项，支持查看全局汇总或单个项目。\n- 按筛选范围统计总支出、各项费用和采购均价。未填写采购价的相机不计入均价。\n\n### 档案与列表\n\n- 成员档案分为基本资料、收件地址和活动项目三个选项卡。\n- 用不同颜色区分相机、物流、冲扫和发布状态。\n- 项目支持按开始日期、名称、相机数和人数排序。各业务页分别记住当前浏览器的排序偏好。\n\n### 工程导出\n\n- 工程文件统一命名为「漂流相机_YYYYMMDD_HHmmss.drift」，时间取自导出设备的本地时钟。\n", "V0.0.3 项目名单与相机分组\n\n### 成员管理\n\n- 默认显示完整名册，「未分配」仅列出未绑定任何相机的成员。\n- 该版本按相机分配记录筛选项目成员，V0.0.9 起改为按项目标签筛选。\n- 支持在项目和成员档案两处调整项目归属。移出项目前须先解除对应的相机绑定。\n\n### 相机与发布\n\n- 相机按项目分组，紧凑卡片突出显示编号、状态、当前城市和物流进度。\n- 发布管理改用按项目分组的小卡片。\n\n### 漂流地图\n\n- 支持同时查看多个项目的漂流路线。\n", "V0.0.2 项目卡片与成员分类\n\n### 项目管理\n\n- 项目卡片按开始日期从新到旧排列，点击即可进入详情。\n- 为春、夏、秋、冬、外派和测试项目分别设置颜色与标识。\n- 在项目中可选择已有成员或新建档案，同一成员可加入多个项目。\n\n### 成员管理\n\n- 新增负责老师、负责人和参与人员三种类别。\n- 根据分配情况判断活跃或待确认状态，支持手动改为暂停参与或已退出。\n\n### 相机与地图\n\n- 相机详情按用途分栏，缩小 Film Lab 卡片，方便比较多台相机。\n- 将缩小、放大和复位按钮合并为一组。\n", "V0.0.1 空白工作区与基础管理\n\n### 项目与成员\n\n- 提供不含默认学生档案的空白工作区，支持四季项目、独立外派项目和测试项目。\n- 初版建档要求填写姓名、微信号、电话、省市和第一行地址，邮箱及第二行地址选填。\n- 支持粘贴收件信息，自动识别后可手动校正。\n- 支持单独或批量删除成员，已绑定的运单保留匿名站位。\n- 删除项目时保留全局成员档案。\n\n### 漂流流程\n\n- 关联相机采购、参与成员、分段运单、冲扫返图、费用及发布记录。\n- 漂流地图支持滚轮缩放和鼠标拖动。\n\n### 工程备份\n\n- 支持加密导入和导出工程，密码至少 8 位，须包含英文大写字母、小写字母和半角特殊符号。\n"]){
  const [title,...lines]=entry.split('\n'),row=document.createElement('details')
  const head=document.createElement('summary');head.textContent=title;row.append(head)
  for(const l of lines.filter(l=>l.startsWith('- '))){const p=document.createElement('p');p.textContent=l.slice(2);row.append(p)}
@@ -52,16 +54,16 @@ async function start(){
  mark('host',config.projectId,true)
  let stop=()=>{},epoch=0,ready=false
  const frame=el('workspaceFrame')
- const shared=doc(db,'heads054','shared')
+ const shared=doc(db,'workspaces','shared')
  let off,latest,base,draft,busy=false,online=false
  let manual=false,delay,linked=false,loading=null
- const hist=v=>doc(db,'history054','abcde'[v%5])
- const label=r=>r?.uid?(r.uid===auth.currentUser?.uid?'我':r.uid.slice(0,8))+' · '+r.at.toDate().toLocaleString():''
+ const hist=v=>doc(db,'snapshots','abcde'[v%5])
+ const label=r=>r?.uid?(r.uid===auth.currentUser?.uid?'我':(account.lookup(r.uid)||r.uid.slice(0,8)))+' · '+clock(r.at):''
  let me=null,storage=adapter(db)
  const roles={owner:'超级管理员',admin:'管理员',viewer:'观察员'}
- const owner=()=>me?.role==='owner'
+ const owner=()=>me?.active&&me.role==='owner'
  let viewOff=()=>{}
- const sharing=doc(db,'sharing056','settings'),dashboard=doc(db,'viewer056','dashboard')
+ const sharing=doc(db,'sharingPolicies','settings'),dashboard=uid=>doc(db,'viewerBoards',uid)
  function displayData(payload,config,version){
   const a=JSON.parse(payload)
   const data=JSON.stringify(preview(a,config.workspace===a.id?config.choices:[]))
@@ -76,36 +78,51 @@ async function start(){
    if(!owner()||epoch!==session)return
    const cfg=JSON.parse(old),box=el('options56')
    box.replaceChildren()
-   const inputs=a.p.map(p=>{
-    const prev=cfg.workspace===a.id&&cfg.choices.find(x=>x.id===p.id)
+   const picker=el('recipient')
+   picker.replaceChildren()
+   const staff=await getDocsFromServer(collection(db,'roles'))
+   if(!owner()||epoch!==session)return
+   staff.forEach(d=>{if(d.data().role==='viewer'&&d.data().active)picker.add(new Option(d.data().name+' · '+d.id.slice(-6),d.id))})
+   if(!picker.options.length)return alert('请先批准或启用一名观察员')
+   let inputs
+   const redraw=()=>{
+    box.replaceChildren()
+    const current=cfg.audiences?.find(r=>r.uid===picker.value)
+    inputs=a.p.map(p=>{
+    const prev=current?.workspace===a.id&&current.choices.find(x=>x.id===p.id)
     const row=document.createElement('div')
-    row.innerHTML='<label><input type="checkbox"> <b></b></label><input maxlength="48" aria-label="观察员显示别名"><label><input type="checkbox"> 展示城市路线（含计划途经城市）</label>'
+    row.innerHTML='<label><input type="checkbox"> <b></b></label><input maxlength="48" aria-label="观察员显示别名"><label><input type="checkbox"> 展示城市路线（含计划途经城市）</label><label><input type=checkbox> 显示内部编号和型号</label><label><input type=checkbox> 开放已发布的 HTTPS 作品链接</label>'
     row.querySelector('b').textContent=p.name
-    const [enabled,title,route]=row.querySelectorAll('input')
+    const [enabled,title,route,details,links]=row.querySelectorAll('input')
     enabled.checked=!!prev;title.placeholder='默认：'+p.name
     title.value=prev&&!prev.auto?prev.title:''
-    route.checked=!!prev?.route
-    enabled.onchange=()=>{route.disabled=title.disabled=!enabled.checked}
+    route.checked=!!prev?.route;details.checked=!!prev?.details;links.checked=!!prev?.links
+    enabled.onchange=()=>{details.disabled=links.disabled=route.disabled=title.disabled=!enabled.checked}
     enabled.onchange();box.append(row)
-    return ()=>({id:p.id,title:title.value.trim()||p.name,auto:!title.value.trim(),route:route.checked,enabled:enabled.checked})
+    return ()=>({id:p.id,key:prev?.key||crypto.randomUUID(),details:details.checked,links:links.checked,title:title.value.trim()||p.name,auto:!title.value.trim(),route:route.checked,enabled:enabled.checked})
    })
+   }
+   picker.onchange=redraw;redraw()
    el('visibility').showModal()
    el('publish56').onclick=async()=>{
-    const config={workspace:a.id,choices:inputs.map(fn=>fn()).filter(x=>x.enabled)}
-    if(!confirm('向所有已授权观察员展示 '+config.choices.length+' 个项目，替换之前的范围？'))return
+    const uid=picker.value,entry={uid,workspace:a.id,choices:inputs.map(fn=>fn()).filter(x=>x.enabled)}
+    if(!picker.value)return
+    const config={audiences:[...(cfg.audiences||[]).filter(r=>r.uid!==uid),entry]}
+    if(!confirm('向 '+picker.selectedOptions[0].text+' 展示 '+entry.choices.length+' 个项目，替换之前的范围？'))return
     try{
      await runTransaction(db,async tx=>{
-      const h=await tx.get(shared),prior=await tx.get(sharing)
+      const h=await tx.get(shared),prior=await tx.get(sharing),target=(await tx.get(profile(uid))).data()
+      if(!target?.active||target.role!=='viewer')throw Error()
       if(!owner()||epoch!==session||h.data()?.version!==version||(prior.data()?.config||'{}')!==old)throw Error()
-      tx.set(sharing,{config:JSON.stringify(config)})
-      tx.set(dashboard,displayData(source,config,version))
+      tx.set(sharing,{config:JSON.stringify(config),readers:config.audiences.filter(r=>r.choices.length).map(r=>r.uid)})
+      tx.set(dashboard(uid),displayData(source,entry,version))
      })
      el('visibility').close();el('publish56').onclick=null
     }catch{alert('未保存，请确认权限并重新打开设置')}
    }
   }catch{alert('读取失败，请检查新版规则')}
  }
- const profile=uid=>doc(db,'staff054',uid)
+ const profile=uid=>doc(db,'roles',uid)
  function listRow(node,txt){const p=document.createElement('p');p.textContent=txt;node.append(p);return p}
  let known=new Set(),editing=null
  function tab(id){
@@ -130,50 +147,54 @@ async function start(){
   if(!el('panel').open)el('panel').showModal()
   out.textContent=logs.textContent='读取中…'
   try{
-   const people=await getDocsFromServer(collection(db,'staff054'))
+   const people=await getDocsFromServer(collection(db,'roles'))
+   const nicknames=new Map((await getDocsFromServer(collection(db,'profiles'))).docs.map(d=>[d.id,d.data().nickname]))
    if(session!==epoch||!owner())return
    out.replaceChildren();known=new Set();const names=new Map()
    people.forEach(d=>{
-    const p=d.data();known.add(d.id);names.set(d.id,p.name)
+    const p=d.data();known.add(d.id);names.set(d.id,nicknames.get(d.id)||p.name)
     const line=document.createElement('div');line.className='person'
     line.innerHTML='<i></i><div><b></b><small></small></div>'
     line.firstChild.className='badge '+p.role;line.firstChild.append(glyph(p.role))
-    line.querySelector('b').textContent=p.name+(d.id===auth.currentUser.uid?'（我）':'')
-    line.querySelector('small').textContent=roles[p.role]+' · '+(!p.active?'已停用':p.role==='owner'?'管理权限与全部资料':p.role==='admin'?'读写资料及联系方式':'仅查看汇总数量')
+    line.querySelector('b').textContent=names.get(d.id)+(d.id===auth.currentUser.uid?'（我）':'')
+    line.querySelector('small').textContent=roles[p.role]+' · '+(!p.active?'已停用':p.role==='owner'?'管理权限与全部资料':p.role==='admin'?'读写资料及联系方式':'仅查看已分配项目')
     out.append(line)
     if(p.role==='owner')return
     const b=document.createElement('button');b.textContent='编辑';b.onclick=()=>edit(d.id,p);line.append(b)
    })
    el('addUser').disabled=false
-   const rows=await getDocsFromServer(query(collection(db,'audit054'),orderBy('at','desc'),limit(12)))
+   const rows=await getDocsFromServer(query(collection(db,'auditLogs'),orderBy('at','desc'),limit(12)))
    if(session!==epoch||!owner())return
    logs.textContent=rows.empty?'暂无保存记录':''
-   rows.forEach(d=>{const r=d.data();listRow(logs,'版本 '+r.version+' · '+(names.get(r.uid)||'原账号')+' · 更新 '+r.changes+' 条 · '+r.at.toDate().toLocaleString())})
+   rows.forEach(d=>{const r=d.data();listRow(logs,'版本 '+r.version+' · '+(names.get(r.uid)||'原账号')+' · 更新 '+r.changes+' 条 · '+(r.details?r.details.split(',').map(k=>({projects:'项目',members:'成员',contacts:'档案',logistics:'物流',settings:'工程',pictures:'图片',cameras:'相机'}[k]||k)).join('、')+' · ':'')+clock(r.at))})
   }catch{logs.textContent='保存记录读取失败';if(el('addUser').disabled)out.textContent='账号读取失败，请检查权限'}
  }
  el('staffForm').onsubmit=async e=>{
   e.preventDefault()
   const uid=el('fid').value.trim()
-  if(!editing&&known.has(uid))return alert('该账号已存在，请从列表编辑')
-  if(!owner()||!confirm('确认保存 '+el('fname').value+' 的权限？请核对 UID：'+uid))return
+  if(!editing)return alert('新账号请通过待审申请添加')
+  if(editing!==uid)return alert('请重新选择账号')
+  if(!owner()||!confirm('停用观察员或变更其角色会清空原分配。确认保存 '+el('fname').value+' 的权限？请核对 UID：'+uid))return
   try{
-   await setDoc(profile(uid),{name:el('fname').value.trim(),role:el('frole').value,icon:el('frole').value,active:el('factive').value==='true'})
+   const value={name:el('fname').value.trim(),role:el('frole').value,icon:el('frole').value,active:el('factive').value==='true'}
+   await runTransaction(db,async tx=>{
+    const role=(await tx.get(profile(uid))).data()
+    if(!role||role.role==='owner')throw Error()
+    if(role.role==='viewer'&&(!value.active||value.role!=='viewer')){
+     const config=JSON.parse((await tx.get(sharing)).data()?.config||'{"audiences":[]}')
+     config.audiences=config.audiences.filter(r=>r.uid!==uid)
+     const h=(await tx.get(shared)).data()
+     tx.set(sharing,{config:JSON.stringify(config),readers:config.audiences.filter(r=>r.choices.length).map(r=>r.uid)})
+     if(h)tx.set(dashboard(uid),{data:'[]',version:h.version})
+    }
+    tx.set(profile(uid),value)
+   })
    el('staffForm').reset();el('manage').onclick()
   }catch{alert('保存失败，请核对 UID、昵称及权限')}
  }
- el('legacy').onclick=async()=>{
-  const session=epoch
-  if(!owner()||latest?.version!==0||busy||draft)return
-  try{
-   const old=(await getDocFromServer(doc(db,'betaWorkspaces','shared'))).data()
-   if(!old)return alert('没有旧版工程')
-   const a=JSON.parse(old.payload);plan(a)
-   if(session===epoch&&latest.version===0&&!draft&&!busy&&confirm('V0.5.3 云端：'+a.p.length+' 项目、'+a.m.length+' 成员、'+a.c.length+' 相机。仅预览虚构资料，点击“保存到云端”后才迁移。继续？'))loadRow(old,false,true)
-  }catch(e){alert('无法迁移：'+e.message)}
- }
  function schedule(){
   clearTimeout(delay)
-  if(draft&&!manual&&!busy&&online&&base===latest.version)delay=setTimeout(()=>saveCloud(true),3000)
+  if(draft&&!manual&&!busy&&online&&base===latest.version)delay=setTimeout(()=>saveCloud(true),1000)
  }
  let original=null,held=false,checked=false,historyList=[]
  const draftKey=()=> 'drift055:'+auth.currentUser.uid
@@ -216,14 +237,14 @@ async function start(){
  }
  function show(message){
   if(linked&&online&&base==null&&!busy&&!message&&frame.inert)return loadRow(latest,true)
-  el('legacy').hidden=!owner()||base!==0||!!draft||busy||latest?.version!==0;el('blank').hidden=el('historyBtn').hidden=!owner();el('historyBtn').disabled=busy||!online||!linked||base!==latest?.version
+  el('legacy').hidden=true;el('blank').hidden=el('historyBtn').hidden=!owner();el('historyBtn').disabled=busy||!online||!linked||base!==latest?.version
   el('blank').disabled=busy||base==null
   el('exportBtn').disabled=busy||base==null
-  const who=auth.currentUser
-  const info=(me?.name||who?.email||who?.uid?.slice(0,8)||'')+(latest?.uid?' · 最近：'+label(latest):'')
-  el('syncState').parentElement.querySelector('strong').textContent='V0.5.7 · '+info
+  el('syncState').parentElement.querySelector('strong').textContent='V0.5.8'
+  el('syncState').onclick=()=>{if(latest?.uid)alert('最近编辑：'+label(latest)+' · 云端版本 '+latest.version)}
+  el('syncState').title=latest?.uid?'最近编辑：'+label(latest)+' · 云端版本 '+latest.version:''
   const stale=latest&&base!==latest.version
-  el('syncState').textContent=message||(!online?'云端未连接':busy?'处理中…':stale?(draft?'云端有新版本，请先合并或导出':'云端有更新 · 编辑结束后自动接收'):draft?(manual?'草稿 · 需手动保存':'待自动保存'):base===0?'尚未建库 · 首次保存后创建数据':'已同步 v'+base)
+  el('syncState').textContent=message||(!online?(latest?'离线 · 等待重新连接':'正在连接云端…'):busy?'正在同步…':stale?(draft?'云端有新版本，请先合并或导出':'云端有更新 · 编辑结束后自动接收'):draft?(manual?'草稿 · 需手动保存':'等待同步…'):base===0?'尚未建库 · 首次保存后创建数据':'最近同步 '+clock(latest?.at))
   el('merge').hidden=!stale||!draft||!original||manual||busy||!online
   if(held&&draft)el('syncState').textContent+=' · 临时备份失败，请导出'
   el('pull').hidden=!(stale&&draft||message?.includes('读取失败'))
@@ -241,7 +262,7 @@ async function start(){
  }
  document.addEventListener('visibilitychange',catchUp)
  window.addEventListener('pageshow',catchUp)
- setInterval(catchUp,3500)
+ setInterval(catchUp,1200)
  function connect(){
   frame.inert=true;const session=epoch
   off=onSnapshot(shared,{includeMetadataChanges:true},s=>{
@@ -376,29 +397,39 @@ async function start(){
     if(session!==epoch||!ready)throw Error()
     if((s.exists()?s.data().version:0)!==expected)throw Error('conflict')
     const cfg=(await tx.get(sharing)).data()
-    if(cfg)tx.set(dashboard,displayData(payload,JSON.parse(cfg.config),expected+1))
+    if(cfg){
+     const viewers=JSON.parse(cfg.config).audiences||[]
+     const before=original&&JSON.parse(original)
+     for(const entry of viewers){
+      const next=displayData(payload,entry,expected+1)
+      if(entry.choices.length&&(!before||manual||displayData(original,entry,expected).data!==next.data))tx.set(dashboard(entry.uid),next)
+     }
+    }
     if(s.exists())tx.set(hist(expected),s.data())
     return storage.commit(tx,shared,payload,expected+1,uid)
    })
    if(session!==epoch)return
    apply();original=payload;base=expected+1
-   if(latest.version<base)latest={version:base,payload}
+   if(latest.version<base)latest={version:base,payload,uid}
    if(draft===payload){draft=null;manual=false;stash();port.postMessage('saved')}
    if(draft)stash();busy=false;show();schedule()
   }catch(e){if(session===epoch){busy=false;manual=manual||e.message!=='conflict';show(e.message==='conflict'?'版本冲突，请先导出再载入':'未保存：'+(e.code||'请重试'))}}
  }
  function diagnose(){el('viewer').hidden=true;el('workspaceShell').hidden=true;el('topbar').hidden=el('diagnostic').hidden=false}
- function resetWorkspace(){viewOff();el('publish56').onclick=null;el('logRows').replaceChildren();el('viewBody').replaceChildren();el('visibility').close();el('options56').replaceChildren();el('panel').close();el('team').replaceChildren();el('staffForm').reset();disconnect();diagnose();frame.src='about:blank';frame.dataset.loaded=''}
+ function resetWorkspace(){viewOff();el('publish56').onclick=null;el('logRows').replaceChildren();el('viewBody').replaceChildren();el('recipient').replaceChildren();el('recipient').onchange=null;el('visibility').close();el('options56').replaceChildren();el('panel').close();el('team').replaceChildren();el('staffForm').reset();disconnect();diagnose();frame.src='about:blank';frame.dataset.loaded=''}
  function access(ok){ready=ok;el('enter').disabled=!ok;if(!ok)diagnose();else show()}
  el('toAccount').onclick=diagnose
- el('enter').onclick=()=>{if(me?.active&&me.role==='viewer'){el('diagnostic').hidden=el('topbar').hidden=true;el('viewer').hidden=false;return}if(!ready||!auth.currentUser)return;if(!frame.dataset.loaded){connect();frame.src='/workspace.html?v=057';frame.dataset.loaded='yes'}el('topbar').hidden=el('diagnostic').hidden=true;el('workspaceShell').hidden=false}
+ el('enter').onclick=()=>{if(me?.active&&me.role==='viewer'){el('diagnostic').hidden=el('topbar').hidden=true;el('viewer').hidden=false;return}if(!ready||!auth.currentUser)return;if(!frame.dataset.loaded){connect();frame.src='/workspace.html?v=058';frame.dataset.loaded='yes'}el('topbar').hidden=el('diagnostic').hidden=true;el('workspaceShell').hidden=false}
  el('diagnose').onclick=diagnose
  function logout(){if(frame.dataset.loaded&&!confirm('退出会丢失未上传的草稿。确认退出？'))return;try{sessionStorage.removeItem(draftKey())}catch{};signOut(auth).catch(report)}
- el('exitWorkspace').onclick=logout
+ const account=accounts(auth,db,logout)
+ let registeringName=''
  el('submit').disabled=el('google').disabled=false
  let registering=false
  function mode(value){
   registering=value
+  el('nickBox').hidden=el('newName').disabled=!value
+  el('forgot').hidden=value
   el('loginTitle').textContent=value?'注册账号':'账号登录'
   el('submit').textContent=value?'注册并登录':'登录'
   el('switchAuth').textContent=value?'已有账号？返回登录':'注册账号'
@@ -412,6 +443,7 @@ async function start(){
   buttons.forEach(b=>b.disabled=true)
   el('msg').textContent=''
   try{await fn()}catch(e){
+   registeringName=''
    if(e.code==='auth/email-already-in-use'){
     mode(false);el('msg').textContent='该邮箱已注册，请直接登录，或使用原来的 Google 账号。';el('pw').focus()
    }else el('msg').textContent=({'auth/weak-password':'密码强度不足，请设置更长、更复杂的密码。','auth/invalid-credential':'邮箱或密码不正确，请重试。','auth/operation-not-allowed':'此登录方式未启用，请联系超级管理员。'})[e.code]||'操作未完成：'+(e.code||'请检查网络')
@@ -420,13 +452,15 @@ async function start(){
  el('login').onsubmit=e=>{
   e.preventDefault()
   if(registering&&el('pw').value!==el('repeat').value){el('msg').textContent='两次输入的密码不一致';return}
+  registeringName=registering?el('newName').value.trim():''
+  if(registering&&!registeringName){el('msg').textContent='请填写昵称';return}
   login(()=>(registering?createUserWithEmailAndPassword:signInWithEmailAndPassword)(auth,el('email').value.trim(),el('pw').value))
  }
  el('copyUid').onclick=async()=>{try{await navigator.clipboard.writeText(auth.currentUser.uid);el('copyUid').textContent='已复制 UID'}catch{el('copyUid').textContent='请手动复制上方 UID'}}
  el('google').onclick=()=>login(()=>signInWithPopup(auth,new GoogleAuthProvider()))
- el('logout').onclick=logout
+
  onAuthStateChanged(auth,user=>{
-  stop();me=null;storage=adapter(db);el('teamBar').hidden=el('manage').hidden=true;const session=++epoch
+  stop();account.begin(user);const registration=registeringName;registeringName='';me=null;storage=adapter(db);el('teamBar').hidden=el('manage').hidden=true;const session=++epoch
   resetWorkspace();access(false);el('msg').textContent=''
   el('login').hidden=!!user;el('work').hidden=!user
   mark('read','等待授权');mark('write','未测试');mark('live','未连接')
@@ -436,22 +470,23 @@ async function start(){
   el('loginTitle').textContent=user?'我的账号':'账号登录'
   el('copyUid').hidden=el('enter').hidden=true
   if(!user){mode(false);return}
+  let pending=false
   const watch=onSnapshot(profile(user.uid),{includeMetadataChanges:true},s=>{
    if(session!==epoch||s.metadata.fromCache||s.metadata.hasPendingWrites)return
    const next=s.data()
    if(me&&(!next?.active||next.role!==me.role)){try{sessionStorage.removeItem(draftKey())}catch{};resetWorkspace();storage=adapter(db)}
-   me=next
+   me=next;account.role(next,registration)
    el('teamBar').hidden=el('manage').hidden=!owner()||!me?.active
 
    el('result').textContent=''
    el('enter').hidden=!me?.active
-   el('copyUid').hidden=!!me?.active||!!me
+   el('copyUid').hidden=true
    el('copyUid').textContent='复制 UID'
    el('loginTitle').textContent='我的账号'
    if(!me?.active){
-    access(false);el('loginTitle').textContent=me?'账号已停用':'等待超级管理员授权'
-    el('who').textContent=(user.email||'')+' · UID：'+user.uid
-    el('result').textContent=me?'如需重新启用，请联系超级管理员。':'请复制 UID 发给超级管理员。分配权限后本页会自动更新。'
+    pending=!me;access(false);el('loginTitle').textContent=me?'账号已停用':'等待超级管理员授权'
+    el('who').textContent=(user.email||'')
+    el('result').textContent=me?'如需重新启用，请联系超级管理员。':'正在提交账号申请…'
     return
    }
    el('msg').textContent=''
@@ -463,15 +498,16 @@ async function start(){
    if(me.role==='viewer'){
     el('enter').disabled=false
     el('viewStatus').textContent='正在同步…'
-    viewOff=onSnapshot(dashboard,{includeMetadataChanges:true},d=>{
+    viewOff=onSnapshot(dashboard(user.uid),{includeMetadataChanges:true},d=>{
      if(session!==epoch||me!==next||d.metadata.fromCache)return
      const rec=d.data(),items=JSON.parse(rec?.data||'[]')
-     board(el,items);el('viewStatus').textContent='已开放 '+items.length+' 个项目'+(rec?' · 云端 v'+rec.version:'')
+     board(el,items);el('viewStatus').textContent='已开放 '+items.length+' 个项目'
      el('result').textContent=el('viewStatus').textContent+(items.length?' · '+items.slice(0,3).map(x=>x.title).join('、'):'')
-    },()=>{el('viewBody').replaceChildren();el('viewStatus').textContent='无法读取看板，请联系负责人'})
+    },()=>{if(session===epoch&&me===next){board(el,[]);el('result').textContent=el('viewStatus').textContent='看板不可用，请联系负责人'}})
 
    }
-  },e=>{if(session===epoch){resetWorkspace();access(false);report(e)}})
+   if(pending){pending=false;el('enter').click()}
+  },e=>{if(session===epoch){account.clear();resetWorkspace();access(false);report(e)}})
   stop=()=>{watch();viewOff()}
  })
 }

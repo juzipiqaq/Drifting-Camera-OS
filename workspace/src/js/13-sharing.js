@@ -13,7 +13,7 @@ function shippingText(){
  if(!get("name")||!country||!phone||!region||!city||!get('address'))return ''
  const tail=[get('address'),get('address2')].filter(Boolean).join(' ')
  let prefix=''
- if(simple(country))return name+' '+phone+' '+country+' '+tail
+ if(simple(country))return name+' '+phone+' '+country+' '+tail+(get('zip')?' '+get('zip'):'')
  if(country==='美国'){
   if(!get('usCity')||!get('zip')||!isUS(region))return ''
   return name+' '+phone+' '+tail+', '+get('usCity')+', '+usStates[region][0]+' '+get('zip')+', USA'
@@ -28,7 +28,7 @@ function shippingText(){
   const area=region.replace('日本 · ','')
   prefix='日本'+area+(shortRegion(area)===city||area===city+'都'?'':city+'市')+' '
  }else prefix=(city==='新加坡'?'新加坡':city.replace('·',' '))+' '
- return [name,phone,prefix+tail].join(' ')
+ return [name,phone,prefix+tail,get('zip')].filter(Boolean).join(' ')
 }
 async function copyShipping(){
  const msg=$('#copyStatus'),box=$('#copyFallback'),text=shippingText()

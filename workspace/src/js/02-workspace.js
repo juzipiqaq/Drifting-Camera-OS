@@ -5,7 +5,7 @@ function save() {
     storage.setItem(key, JSON.stringify(db));
     cloudPort?.postMessage({draft:JSON.stringify(db),manualOnly});
   } catch {
-    alert("临时保存失败，请导出测试工程。");
+    alert("临时保存失败，请导出工程。");
   }
   render();
 }
@@ -219,4 +219,4 @@ const fields = (...a) => "<div class=fields>" + a.join("") + "</div>",
   req = (k, t, v) => field(k, t, v, "text", 'required pattern=".*\\S.*"'),
   norm = (s) => s.trim().replace(/市$/, "");
 
-function filteredRoster(){return ordered(visibleMembers().filter(m=>!onlyStar||m.starred).filter(m=>!statusFilter||statusOf(m)===statusFilter).filter(matchYear).filter(m=>[m.name,m.nick,m.note,m.usCity,m.zip,locationName(m),m.country,m.city,m.role,m.phone,m.wx,m.email,m.address,m.address2,m.province,m.grad,...memberYears(m),...m.projects.map(id=>projectBy(id)?.name),statusOf(m),...hist(m).map(c=>c.num)].join(" ").toLowerCase().includes(search.trim().toLowerCase())),1)}
+function filteredRoster(){return ordered(visibleMembers().filter(m=>!onlyStar||m.starred).filter(m=>!statusFilter||statusOf(m)===statusFilter).filter(matchYear).filter(m=>[m.name,m.nick,m.note,...Object.values(addressData(m.otherAddress)),m.usCity,m.zip,locationName(m),m.country,m.city,m.role,m.phone,m.wx,m.email,m.address,m.address2,m.province,m.grad,...memberYears(m),...m.projects.map(id=>projectBy(id)?.name),statusOf(m),...hist(m).map(c=>c.num)].join(" ").toLowerCase().includes(search.trim().toLowerCase())),1)}

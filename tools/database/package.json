@@ -1,0 +1,1 @@
+{"name":"drift-database-tools","private":true,"type":"module","dependencies":{"firebase-admin":"14.7.0","@firebase/rules-unit-testing":"6.0.0","firebase":"13.5.1"}}

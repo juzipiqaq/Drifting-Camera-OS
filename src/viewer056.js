@@ -16,7 +16,13 @@ export function preview(a,choices){
    let n=0
    while(n<stops.length-1&&c.legs?.[n]?.state==='已签收')n++
    const state=c.legs?.[n]?.state
-   return {number:i+1,route:opt.route?stops.filter(x=>typeof x==='string'&&Object.hasOwn(points,x)):[],
+   return {number:i+1,
+    code:opt.details?String(c.num||'').slice(0,32):'',model:opt.details?String(c.model||'').slice(0,60):'',
+    link:opt.links&&c.pub==='已发布'?post(c.post):'',
+    frames:/^\d{1,4}$/.test(String(c.frames))?Number(c.frames):null,
+    valid:/^\d{1,4}$/.test(String(c.valid))?Number(c.valid):null,
+    posted:c.pub==='已发布'&&/^\d{4}-\d{2}-\d{2}$/.test(c.posted)?c.posted:'',
+    route:opt.route?stops.filter(x=>typeof x==='string'&&Object.hasOwn(points,x)):[],
     status:n===stops.length-1?'已回总部':state==='异常'?'物流异常':state==='运输中'?'运输中':n>cities.length?'冲扫店':n?'拍摄中':cities.length?'待发货':'待分配',
     lab:['冲扫中','已返图','已归档'].includes(c.digital)?c.digital:'待冲扫',
     pub:['整理中','待发布','已发布'].includes(c.pub)?c.pub:'未发布'}
@@ -24,29 +30,39 @@ export function preview(a,choices){
   const ids=new Set(a.c.filter(c=>c.pid===p.id).flatMap(c=>c.ids))
   const count=fn=>a.m.filter(m=>!m.deleted&&fn(m)).length
   const date=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)?d:''
-  return [{title:title.slice(0,100),cameras,code:Object.hasOwn(types,p.code)?p.code:'',
+  return [{key:opt.key||'',title:title.slice(0,100),cameras,code:Object.hasOwn(types,p.code)?p.code:'',
    start:date(p.start),end:date(p.end),members:count(m=>m.projects?.includes(p.id)),assigned:count(m=>ids.has(m.id))}]
  })
 }
 const types={SP:['春季','#137750','#def5e8'],SU:['夏季','#905b00','#fff1c7'],AU:['秋季','#a4401b','#ffe6d9'],WI:['冬季','#2868b6','#e0efff'],EX:['快闪 / 外派','#a22f69','#fde3ef'],TEST:['测试','#7343bb','#eee5ff']}
+function icon(i){
+ let path=['M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21','M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21v-2a8 6 0 0 1 16 0v2Z','M3 7h4l2-3h6l2 3h4v13H3ZM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0','M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17M15 5v17','M3 3h18v18H3ZM7 3v18M17 3v18M7 12h10M3 8h4M3 16h4M17 8h4M17 16h4','M12 2v20M18 6c-2-3-12-3-12 2s12 3 12 8-10 5-12 2','M22 2 2 10l8 4 4 8ZM10 14 22 2','M12 2v10h10A10 10 0 1 1 12 2M16 2v6h6Q21 3 16 2','M3 5h18v15H3ZM7 10h10M7 15h6'][i]
+ return '<svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="'+path+'"/></svg>'
+}
+function post(url){
+ try{const u=new URL(url);if(u.protocol==='https:'&&!u.username&&!u.password)return u.href}catch{}
+ return ''
+}
 export function board(el,projects){
- const tabs=['项目管理','相机与物流','漂流地图','Film Lab 冲扫','发布管理']
+ const tabs=['项目管理','相机与物流','漂流地图','Film Lab 冲扫','发布管理','更新记录']
  const target=el('viewBody')
  let index=Number(target.dataset.tab)||0
  function node(parent,tag,text){
   const x=document.createElement(tag);x.textContent=text;parent.append(x);return x
  }
  const list=[...projects].sort((a,b)=>(b.start||'').localeCompare(a.start||''))
- let selected=list.find(p=>p.title===target.dataset.focus)
+ let selected=list.find(p=>p.key&&p.key===target.dataset.focus)
  function paint(){
   target.dataset.tab=index;target.replaceChildren()
   const nav=node(target,'nav','')
-  tabs.forEach((t,i)=>{const b=node(nav,'button',t);b.className=i===index?'primary':'';b.onclick=()=>{index=i;selected=null;paint()}})
+  const brand=node(nav,'strong','漂流相机')
+  const logo=document.createElement('img');logo.src='/brand.png';logo.alt='';brand.prepend(logo)
+  tabs.forEach((t,i)=>{const b=node(nav,'button',t);b.insertAdjacentHTML('afterbegin',icon([0,2,3,4,6,8][i]));b.className=i===index?'primary':'';b.onclick=()=>{if(i===5)return el('news').showModal();index=i;selected=null;paint()}})
   if(selected){
    const back=node(target,'button','‹  全部项目')
    back.onclick=()=>{selected=null;paint()}
   }else node(target,'h1',tabs[index])
-  target.dataset.focus=selected?.title||''
+  target.dataset.focus=selected?.key||''
   if(!projects.length)node(target,'p','暂未开放项目，请联系超级管理员。')
   for(const p of selected?[selected]:list){
    const cs=p.cameras
@@ -89,8 +105,14 @@ export function board(el,projects){
    }
    for(const c of cs){
     const row=node(card,'div','');row.className='rail'
-    node(row,'b','相机 '+String(c.number).padStart(2,'0'))
+    node(row,'b',c.code||'相机 '+String(c.number).padStart(2,'0'))
+    if(c.model)node(row,'small',c.model)
     node(row,'span',[ [c.status,c.lab,c.pub,c.route.join(' → ')].filter(Boolean).join(' · '),c.status,c.route.join(' → ')||'未开放',c.lab,c.pub][index])
+    if((index===3||selected)&&c.frames)node(row,'small','有效 '+(c.valid??'—')+' / '+c.frames+' 张')
+    if((index===4||selected)&&c.posted)node(row,'small',c.posted)
+    if((index===4||selected)&&post(c.link)){
+     const a=node(row,'a','查看发布 ↗');a.href=post(c.link);a.target='_blank';a.rel='noopener noreferrer'
+    }
    }
   }
  }
