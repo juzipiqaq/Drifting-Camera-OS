@@ -9,7 +9,28 @@ concurrency:
   group: driftingcamera-cloud-beta
   cancel-in-progress: false
 jobs:
+  verify:
+    if: github.ref == 'refs/heads/cloud-beta' && vars.ENABLE_FIREBASE_DEPLOY == 'true'
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Check Hosting output
+        run: |
+          git diff --exit-code HEAD -- public
+          test -z "$(git ls-files --others -- public)"
   deploy:
+    needs: verify
     if: github.ref == 'refs/heads/cloud-beta' && vars.ENABLE_FIREBASE_DEPLOY == 'true'
     runs-on: ubuntu-latest
     steps:
