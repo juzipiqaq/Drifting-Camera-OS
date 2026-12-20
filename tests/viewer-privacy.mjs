@@ -1,4 +1,4 @@
-import {preview} from '../src/viewer056.js'
+import {preview} from '../src/viewer.js'
 import assert from 'node:assert/strict'
 const secret='PRIVATE',a={p:[{id:'p',name:secret}],m:[{id:'m',city:'北京',name:secret,phone:secret}],c:[{pid:'p',num:secret,ids:['m'],origin:'重庆',lab:secret,link:secret,post:secret,note:secret,legs:[{state:'运输中',order:secret}],digital:'已返图',pub:'整理中'}]}
 assert.deepEqual(preview(a,[]),[])

@@ -4,7 +4,7 @@
   "description": "",
   "scripts": {
     "build": "python3 workspace/scripts/build.py && esbuild src/client.js --bundle --minify --legal-comments=inline --outfile=public/app.js",
-    "test": "node tests/records054.mjs && node tests/adapter054.mjs && node tests/collab055.mjs && node tests/sync056.mjs && node tests/viewer056.mjs && node tests/viewer057.mjs && node tests/features058.mjs"
+    "test": "node tests/records.mjs && node tests/adapter.mjs && node tests/collab.mjs && node tests/sync.mjs && node tests/viewer-privacy.mjs && node tests/viewer-selection.mjs && node tests/features.mjs"
   },
   "keywords": [],
   "author": "",

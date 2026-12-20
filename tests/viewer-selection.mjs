@@ -1,4 +1,4 @@
-import {preview} from '../src/viewer056.js'
+import {preview} from '../src/viewer.js'
 import assert from 'node:assert/strict'
 const p={id:'p',code:'SP',name:'春季',start:'2027-01-01',theme:'PRIVATE'}
 const a={p:[p,{id:'x',name:'PRIVATE'}],m:[{id:'a',name:'PRIVATE',projects:['p']}],c:[{pid:'p',ids:['a'],note:'PRIVATE'}]}

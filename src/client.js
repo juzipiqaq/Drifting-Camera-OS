@@ -1,6 +1,6 @@
 import {accounts} from './accounts.js'
 import {clock} from './schema.js'
-import {board,preview} from './viewer056.js'
+import {board,preview} from './viewer.js'
 import {merge,removed,recover,validate} from './collab.js'
 import {adapter} from './adapter.js'
 import {plan} from './records.js'

@@ -1,4 +1,4 @@
-import {points,land} from './atlas056.js'
+import {points,land} from './atlas.js'
 export function preview(a,choices){
  const members=new Map(a.m.map(m=>[m.id,m]))
  return a.p.flatMap(p=>{

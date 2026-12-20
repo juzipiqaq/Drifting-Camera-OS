@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import vm from 'node:vm'
 import {readFileSync as read} from 'node:fs'
 import {clock,revision} from '../src/schema.js'
-import {preview} from '../src/viewer056.js'
+import {preview} from '../src/viewer.js'
 const at={toDate:()=>new Date('2026-12-20T06:59:31Z')}
 process.env.TZ='America/Los_Angeles'
 assert.match(clock(at),/22:59:31/)
