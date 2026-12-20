@@ -1,31 +1,43 @@
-# 漂流相机 Cloud · V0.5.8
+# 漂流相机 · Drifting Camera OS
 
-> 本版需要先完成 [数据库预检和迁移](docs/releases/V058.md)，不可直接推送替换旧版。
-漂流相机的项目、相机物流、冲扫与发布协作工具。当前分支为 cloud-beta，仍处于验证阶段。
+**V0.5.8 · 云端稳定版** ｜ [打开管理系统](https://driftingcamera.web.app)
 
-## 协作方式
+从第一台相机寄出到最后一卷胶片冲扫，团队可以在同一个工作区跟进每个项目。
 
-管理员可以读写业务数据，超级管理员另可管理授权、恢复历史和设置观察员范围。
-观察员只能查看已开放项目的独立看板。城市路线默认关闭。看板由可信客户端生成，不应将管理员权限授予不可信账号。
+## 功能
 
-## 开发
+- 项目与成员：项目分组、成员档案、人员和相机分配、双地址 Excel 导出。
+- 相机与物流：跟进相机流转，在漂流地图查看路线。
+- Film Lab 与发布：记录冲扫结果、作品链接，分析费用与出片率。
+- 团队协作：云端同步、历史版本、冲突处理与加密工程备份。
 
-使用 Node.js、npm 和 Python 3，在仓库根目录执行：
+## 权限
 
-```sh
-npm ci
-npm test
-npm run build
-```
+新账号需获授权。超级管理员负责账号授权、历史恢复及观察员范围设置；
+管理员维护业务数据；观察员只读访问获授权的脱敏看板。
+仅向可信人员授予管理权限。
 
-- [src](src/)：登录、同步、记录拆分、冲突处理与只读看板。
-- [workspace](workspace/)：业务页面源码、样式、地图资源及构建脚本。
-- [public](public/)：Hosting 发布目录。保留生成文件，改动源码后重新构建并提交产物。
-- [tests](tests/)：单元与模拟测试；npm test 不包含真实账号、规则模拟器或浏览器验收。
-- [scripts](scripts/)：本地兼容性预检。旧版说明中的 preflight054.mjs 已移入此处。
-- [版本说明](docs/releases/) · [更新记录](workspace/CHANGELOG.md) · [早期文档](docs/archive/)（仅供历史参考，不作为当前部署指令）。
+## 开发与发布
 
-## 发布与隐私
+安装 Node.js、npm 和 Python 3，在根目录依次执行：
 
-推送 cloud-beta 可能触发线上 Hosting 自动部署。Firestore 规则需单独验证和发布。
-禁止提交真实工程、成员资料、密码、服务账号密钥、临时凭据或调试日志。不要将备份放入 public。
+    npm ci
+    npm test
+    npm run build
+
+自动化测试不替代规则模拟器与浏览器验收。提交源码时请同步构建产物。
+main 保存稳定版；cloud-beta 用于开发，目前推送该分支可能触发线上 Hosting 部署。
+Firestore 安全规则单独验证和发布。
+
+| 目录 | 用途 |
+| --- | --- |
+| src | 账号、数据模型、同步和观察员看板 |
+| workspace | 业务界面、地图资源与构建脚本 |
+| public | Firebase Hosting 发布产物 |
+| tests | 自动化测试 |
+| tools/database | Firestore 规则测试 |
+| .github/workflows | 自动部署 |
+
+[版本说明](docs/releases/) · [工作区更新记录](workspace/CHANGELOG.md)
+
+历史说明仅供查阅，旧迁移命令已退役。不要将真实工程、成员资料、密码、凭据或备份提交到仓库或放入 public。

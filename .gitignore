@@ -14,3 +14,5 @@ gha-creds-*.json
 backups/
 *.zip
 __pycache__/
+
+application_default_credentials.json
