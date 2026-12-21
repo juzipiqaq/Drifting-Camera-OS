@@ -127,21 +127,31 @@ export function accounts(auth,db,logout){
   }else if(p.active&&p.role!=='viewer'){
    if(p.role==='owner')stops.push(onSnapshot(query(collection(db,'accessRequests'),where('status','==','pending')),s=>{if(id===nonce)renderRequests(s)},()=>{$('requests').textContent='加载申请失败'}))
    const draw=()=>{
-    const active=online.filter(x=>x.at&&Date.now()-x.at.toMillis()<150000)
-    const bar=$('presence');bar.replaceChildren()
-    $('list61').replaceChildren()
-    for(const person of active){
-     const row=document.createElement('p')
-     row.textContent=[person.name,person.role==='owner'?'超级管理员':person.role==='admin'?'管理员':'团队', ['项目管理','成员管理','相机与物流','漂流地图','Film Lab','费用分析','发布管理','冲扫分析','更新记录'][person.section],person.at.toDate().toLocaleTimeString()].filter(Boolean).join(' · ')
-     $('list61').append(row)
-     if(bar.children.length>=4)continue
+    const active=online.filter(x=>x.at&&Date.now()-x.at.toMillis()<150000).sort((a,b)=>b.at.toMillis()-a.at.toMillis())
+    const bar=$('presence'),list=$('list61');bar.replaceChildren();list.replaceChildren()
+    $('count62').textContent=active.length+' 人'
+    if(!active.length)list.textContent='暂无近期活跃的管理员'
+    function portrait(person){
      const item=document.createElement('span'),initial=Array.from(person.name||'管')[0]
      item.title=person.name;item.textContent=initial
      if(/^(data:image\/jpeg;base64,|https:\/\/(?:[a-z0-9-]+\.)*googleusercontent\.com\/)/i.test(person.photo||'')){
       const img=document.createElement('img');img.alt=initial;img.referrerPolicy='no-referrer'
       img.onerror=()=>{item.textContent=initial};item.replaceChildren(img);img.src=person.photo
      }
-     bar.append(item)
+     return item
+    }
+    for(const person of active){
+     const row=document.createElement('div')
+     row.className='member62';row.setAttribute('role','listitem')
+     const face=portrait(person);face.className='face62';face.setAttribute('aria-hidden','true')
+     const body=document.createElement('div'),title=document.createElement('strong'),meta=document.createElement('small'),time=document.createElement('time')
+     title.textContent=(person.name||'管理员')+(person.id===u.uid?'（我）':'')
+     const area=['项目管理','成员管理','相机与物流','漂流地图','Film Lab','费用分析','发布管理','冲扫分析','更新记录'][person.section]
+     meta.textContent=[person.role==='owner'?'超级管理员':'管理员',area].filter(Boolean).join(' · ')
+     const at=person.at.toDate()
+     time.dateTime=at.toISOString();time.textContent=at.toLocaleTimeString('zh-CN',{hourCycle:'h23',hour:'2-digit',minute:'2-digit',second:'2-digit'})
+     body.append(title,meta);row.append(face,body,time);list.append(row)
+     if(bar.children.length<4)bar.append(portrait(person))
     }
     if(active.length)bar.append(' '+active.length+' 人活跃')
     bar.setAttribute('aria-label','近期活跃：'+active.map(x=>x.name).join('、'))

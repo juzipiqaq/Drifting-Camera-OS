@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="/favicon.png" type="image/png"><title>漂流相机 · V0.6.1</title>
+<link rel="icon" href="/favicon.png" type="image/png"><title>漂流相机 · V0.6.2</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f5f7fa;color:#192a34;font:15px/1.6 system-ui,sans-serif}header{background:white;border-bottom:1px solid #e5e9ef;padding:16px 5%;display:flex;align-items:center;gap:10px}img{width:40px;height:40px;border-radius:50%}strong{font-size:19px}small,p{color:#607180}header small{margin-left:auto}main{max-width:540px;margin:5vh auto;padding:16px}section{border:1px solid #e1e7ef;border-radius:22px;background:white;padding:clamp(18px,5vw,32px);margin-bottom:16px}h1,h2{margin:0 0 12px;font-size:24px}h2{font-size:17px}label{display:block;margin:12px 0;font-weight:500}input,button{font:inherit;width:100%;border-radius:11px;border:1px solid #dce2ea;padding:11px 15px;background:white;color:inherit;margin-top:6px}button{cursor:pointer;font-weight:600}button:hover{border-color:#2473ec}.primary{color:white;background:#1366e9;border-color:transparent}button:disabled{opacity:.5;cursor:default}li{list-style:none;display:flex;justify-content:space-between;padding:11px 0;gap:6px;border-top:1px solid #edf1f5}ul{padding:0;margin:0}b{color:#627587;font-size:14px}b[data-ok=yes]{color:#087656}output{display:block;background:#eef5ff;border-radius:10px;padding:14px;color:#194d92;margin:12px 0;overflow-wrap:anywhere}#msg{color:#a33;overflow-wrap:anywhere}#msg:empty{display:none}#who{overflow-wrap:anywhere}button+button{margin-top:10px}
 
@@ -20,9 +20,9 @@
 
 #theme{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));left:14px;z-index:20;box-shadow:0 2px 10px #21344f22;margin:0}
 #diagnostic,#viewer{padding-bottom:74px}#viewer{max-width:950px}#viewer nav{display:flex;gap:8px;overflow:auto;margin:16px 0}#viewer button{width:auto;white-space:nowrap;padding:10px 14px;margin:0}#viewer section .rail{padding:12px 0;border-top:1px solid #8799aa42}#viewer b{white-space:nowrap}
-#news,#visibility,#versions{width:min(94vw,500px);border:0;border-radius:18px;padding:22px;max-height:82dvh;color:inherit}
+#visibility,#versions{width:min(94vw,500px);border:0;border-radius:18px;padding:22px;max-height:82dvh;color:inherit}
 #visibility input[type=checkbox]{width:auto}#options56>div{border-top:1px solid #97a2ad55;padding:12px 0}
-#news summary{cursor:pointer;padding:12px 0}#news button,#visibility form button{width:auto;margin:0;float:right}#news::backdrop,#visibility::backdrop{background:#102a4255}
+#visibility form button{width:auto;margin:0;float:right}#visibility::backdrop{background:#102a4255}
 #accounts>.rail{flex-wrap:wrap}#vmenu button{text-align:left}#work output:empty{display:none}#versions button{margin-top:9px}
 #google svg{vertical-align:-3px;margin-right:10px}#who{overflow-wrap:anywhere}#switchAuth{background:transparent;color:#1762bf;border:none}
 .night #topbar img{background:#e2f5f6}
@@ -82,7 +82,7 @@ html.night :is(input,select,textarea,button:not(.primary)){background-color:#2c2
 #workspaceBar :is(#historyBtn,#teamBar,#exportBtn){display:none!important}
 #quick60{margin-bottom:22px;padding-bottom:15px;border-bottom:1px solid #8884}
 #workspaceBar #presence img{display:block;width:26px;height:26px;object-fit:cover;border-radius:50%}
-#list61 p,#rows>div,#rows>p,#vmenu button{padding:14px;border:1px solid #8598ab45;border-radius:14px;text-align:left}
+#rows>div,#rows>p,#vmenu button{padding:14px;border:1px solid #8598ab45;border-radius:14px;text-align:left}
 #rows>p{border-left:3px solid #3989dc;margin:6px 0}
 #versions{width:min(94vw,670px)}#rows table{width:100%;text-align:left;font-variant-numeric:tabular-nums}
 #rows td,#rows th{padding:6px;border-bottom:1px solid #8798a833}
@@ -91,7 +91,7 @@ html.night :is(input,select,textarea,button:not(.primary)){background-color:#2c2
 #team .person{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 #team .person>div{min-width:120px;flex:1;overflow-wrap:anywhere}
 #team .person button{width:auto;margin:0}#team .person button:last-child,#workspaceBar #feed61{color:#d34b41}
-#news #notes :is(li,h3,p,ul){color:inherit!important}
+
 </style><style>
 #viewer:not([hidden]){display:flex;flex-direction:column;height:100dvh;overflow:hidden;margin:0;padding:0;width:100%;max-width:none}
 #viewer>.rail{display:flex;align-items:center;gap:12px;justify-content:flex-start;flex:none;box-sizing:border-box}
@@ -114,15 +114,59 @@ html.night :is(#viewer>.rail,#avatar,#theme,#account,#workspaceBar button:not(#p
  #workspaceBar #presence>span:nth-child(n+2){display:none}
  #viewer>.rail{padding-left:12px;gap:8px}
 }
+
+#online61,#versions{--line:#8799ad38;--muted:#607184;--soft:#f2f5f9;--ink:#192a34;background:#fff;color:var(--ink);border:0;border-radius:22px;box-shadow:0 20px 80px #0d234833;width:min(94vw,490px);padding:24px;max-height:84dvh;overflow:auto}
+#versions{width:min(94vw,600px)}
+html.night :is(#online61,#versions){--muted:#b2bdcc;--soft:#303034;--ink:#f5f5f7;--line:#9eacc938}
+#online61::backdrop,#versions::backdrop{background:#16294155;backdrop-filter:blur(3px)}
+.head62{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.head62 h2{font-size:21px;line-height:1.3;margin:0;letter-spacing:-.025em}
+.head62 span{font-size:12px;color:var(--muted);background:var(--soft);padding:3px 9px;border-radius:20px}
+.head62 form{margin:0 0 0 auto;flex:none}
+#online61 .head62 button,#versions .head62 button{width:36px;height:36px;display:grid;place-items:center;background:var(--soft);border:none;border-radius:50%;padding:0;margin:0;color:var(--muted)}
+.head62 svg{width:18px;height:18px}
+#online61 button:focus-visible,#versions button:focus-visible{outline:2px solid #458ae5;outline-offset:3px}
+.member62{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:14px;align-items:center;padding:15px 0;border-top:1px solid var(--line)}
+.face62,.face62 img{width:42px;height:42px;border-radius:50%;object-fit:cover}
+.face62{position:relative;background:#14796d;color:white;display:grid;place-items:center;font-weight:650}
+.member62:nth-child(even) .face62{background:#635bc0}
+.face62:after{content:'';position:absolute;right:0;bottom:0;width:9px;height:9px;background:#30ba77;box-shadow:0 0 0 2px #fff;border-radius:50%}
+.night .face62:after{box-shadow:0 0 0 2px #1c1c1e}
+.member62 strong{font-size:16px;display:block;overflow-wrap:anywhere}
+.member62 time{font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted)}
+#online61 small,#versions #vmenu small{color:var(--muted);font-size:13px;font-weight:400;display:block;line-height:1.5;margin-top:3px}
+#online61 .caption62{font-size:12px;padding-top:15px;border-top:1px solid var(--line)}
+#versions #vmenu:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#versions #vmenu button{margin:0;display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;background:transparent;color:inherit;padding:17px;border-radius:16px;line-height:1.4;font-size:16px}
+#versions #vmenu button[hidden]{display:none}
+.tile62{grid-column:1/-1;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;color:#1263c7;background:#e5f0ff}
+#cloud56 .tile62{background:#e0f7ef;color:#087865}
+#importFile .tile62{background:#efeaff;color:#6842bf}
+#trash .tile62{background:#fff0da;color:#a75909}
+#blank .tile62{background:#ffebea;color:#b53430}
+.night .tile62{filter:brightness(.9)}
+#versions #vmenu button>svg{width:17px;color:var(--muted)}
+#versions #vmenu button:hover{border-color:#438fee;box-shadow:0 2px 10px #2974bc12}
+#versions #vmenu #blank{grid-column:1/-1;grid-template-columns:auto 1fr auto}
+#blank .tile62{grid-column:auto}
+#homeExit62{margin-top:14px}
+@media(max-width:560px){
+ #online61,#versions{padding:18px}
+ .head62{gap:8px;margin-bottom:18px}.head62 h2{font-size:18px}
+ #versions #vmenu:not([hidden]){grid-template-columns:1fr;gap:9px}
+ #versions #vmenu button{grid-template-columns:auto 1fr auto;padding:13px;gap:10px}
+ .tile62{grid-column:auto}
+ .member62{gap:10px}.member62 time{font-size:12px}
+}
 </style>
-<header id="topbar"><img src="brand.png" alt=""><strong>漂流相机</strong><small>V0.6.1</small></header><button id="theme" value="auto" aria-label="外观"></button>
+<header id="topbar"><img src="brand.png" alt=""><strong>漂流相机</strong><small>V0.6.2</small></header><button id="theme" value="auto" aria-label="外观"></button>
 <main id="diagnostic"><section><h1 id="loginTitle">账号登录</h1>
 <form id="login"><label id="nickBox" hidden>昵称<input id="newName" maxlength="24" required disabled autocomplete="nickname"></label><label>邮箱<input required type=email autocomplete=username id=email></label><label>密码<input required type=password id=pw autocomplete=current-password></label>
 <small id="hint61" hidden aria-live="polite"></small><label id=repeatBox hidden>确认密码<input type=password id=repeat disabled required autocomplete=new-password></label>
 <label class="keep61"><input type="checkbox" id="remember61">在此设备保持登录（仅限私人设备）</label><button class=primary disabled id=submit>登录</button><button type=button id=google disabled><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.91c1.7-1.57 2.69-3.88 2.69-6.62Z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.81 5.95-2.18l-2.91-2.26c-.81.54-1.84.86-3.04.86-2.34 0-4.33-1.58-5.04-3.71H.95v2.33A9 9 0 0 0 9 18Z"/><path fill="#FBBC05" d="M3.96 10.71a5.41 5.41 0 0 1 0-3.42V4.96H.95a9.02 9.02 0 0 0 0 8.08Z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.51.45 3.44 1.34l2.58-2.58A8.64 8.64 0 0 0 9 0 9 9 0 0 0 .95 4.96l3.01 2.33C4.67 5.16 6.66 3.58 9 3.58Z"/></svg>使用 Google 账号登录</button><button type=button id=switchAuth>注册账号</button><button type="button" id="forgot">忘记密码？</button><small class="net61">本系统依赖 Google 服务，中国大陆部分网络可能无法注册、验证、登录或同步。请使用能访问这些服务的网络，必要时联系团队获取合规的 VPN 支持。</small></form>
-<div hidden id=work><button hidden id="manage">团队权限</button><p id=who></p><output id=result aria-live=polite>等待服务器响应</output><button hidden id=copyUid>复制 UID</button><button id=enter class=primary disabled>进入管理系统</button><div id=accessHelp hidden><button id=verify>重新发送验证邮件</button><button id=verified>我已验证</button></div></div>
-<p role=alert id=msg></p><button hidden id="probe61">检查网络连接</button><button id="updates">更新记录</button></section></main>
-<dialog id="news"><form method="dialog"><button>关闭</button></form><h2>更新记录</h2><div id="notes"></div></dialog>
+<div hidden id=work><button hidden id="manage">团队权限</button><p id=who></p><output id=result aria-live=polite>等待服务器响应</output><button hidden id=copyUid>复制 UID</button><button id=enter class=primary disabled>进入管理系统</button><div id=accessHelp hidden><button id=verify>重新发送验证邮件</button><button id=verified>我已验证</button></div><button type="button" id="homeExit62">退出登录</button></div>
+<p role=alert id=msg></p><button hidden id="probe61">检查网络连接</button></section></main>
+
 <main hidden id="viewer"><div class="rail"><strong>漂流相机 · 只读</strong><small id="viewStatus" role="status"></small></div><div id="viewBody"></div></main>
 
 <dialog id="panel">
@@ -135,10 +179,10 @@ html.night :is(#viewer>.rail,#avatar,#theme,#account,#workspaceBar button:not(#p
 <label>显示名称<input id="fname" required maxlength="24" placeholder="输入昵称"></label>
 <label>权限<select id="frole"><option value="viewer">观察员 · 查看全部脱敏项目</option><option value="admin">管理员 · 读写业务资料，含联系方式</option></select></label>
 <label>账号状态<select id="factive"><option value="true">启用</option><option value="false">停用</option></select></label>
-<div class="rail"><button type="button" id="back">取消</button><button class="primary">保存权限</button></div></form></dialog><dialog id="versions"><h2 id="vh">历史与恢复</h2><div id="vmenu"><button id="activity59">操作记录　›</button><button id="cloud56">云端历史版本　›</button><button id="importFile">从本地备份恢复</button><button id="trash">回收站　›</button><button id="blank">新建空白工作区</button></div><div hidden id="sub56"><button id="return56">‹ 返回</button><p id="explain"></p><div id="rows"></div></div><form method="dialog"><button>关闭</button></form></dialog><div id="workspaceShell" hidden><div id="workspaceBar"><span><strong style="font-size:14px">V0.6.1</strong> · <b id="syncState" role="status" style="cursor:pointer">连接中</b></span><button hidden id="legacy">预览旧版云端数据</button><button disabled id="pull">加载新版本</button><button disabled id="push">保存到云端</button><button hidden id="merge">合并修改</button><button id="historyBtn">历史与恢复</button><button id="exportBtn">导出</button><button hidden id="teamBar">团队权限</button><button hidden id="feed61"></button><button id="presence"></button></div><iframe id="workspaceFrame" title="漂流相机共享管理工作区" sandbox="allow-scripts allow-downloads allow-modals allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer"></iframe></div>
+<div class="rail"><button type="button" id="back">取消</button><button class="primary">保存权限</button></div></form></dialog><dialog id="versions" aria-labelledby="vh"><div class="head62"><h2 id="vh">历史与恢复</h2><span id="revision62"></span><form method="dialog"><button aria-label="关闭" title="关闭"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></form></div><div id="vmenu"><button type="button" id="activity59"><span class="tile62"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h6M12 7v5l3 2"/></svg></span><span>操作记录<small>查看最近 30 次云端保存</small></span><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button><button type="button" id="cloud56"><span class="tile62"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18H6a4.5 4.5 0 0 1 0-9 6.2 6.2 0 0 1 12 1 4 4 0 1 1 0 8h-1M12 12v9m-3-3 3 3 3-3"/></svg></span><span>云端历史版本<small>对比并恢复最近 5 个版本</small></span><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button><button type="button" id="importFile"><span class="tile62"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM9 14l3-3 3 3m-3-3v6"/></svg></span><span>从本地备份恢复<small>选择 .drift 工程文件</small></span><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button><button type="button" id="trash"><span class="tile62"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg></span><span>回收站<small>找回 30 天内删除的记录</small></span><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button><button type="button" id="blank"><span class="tile62"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H5v18h14V8l-5-5Zm0 0v5h5M9 14h6m-3-3v6"/></svg></span><span>新建空白工作区<small>清空当前草稿，请先备份</small></span><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div><div hidden id="sub56"><button id="return56">‹ 返回</button><p id="explain"></p><div id="rows"></div></div></dialog><div id="workspaceShell" hidden><div id="workspaceBar"><span><strong style="font-size:14px">V0.6.2</strong> · <b id="syncState" role="status" style="cursor:pointer">连接中</b></span><button hidden id="legacy">预览旧版云端数据</button><button disabled id="pull">加载新版本</button><button disabled id="push">保存到云端</button><button hidden id="merge">合并修改</button><button id="historyBtn">历史与恢复</button><button id="exportBtn">导出</button><button hidden id="teamBar">团队权限</button><button hidden id="feed61"></button><button id="presence"></button></div><iframe id="workspaceFrame" title="漂流相机共享管理工作区" sandbox="allow-scripts allow-downloads allow-modals allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer"></iframe></div>
 <button id="avatar" hidden aria-label="账号设置"><img hidden alt="" referrerpolicy="no-referrer" id="face"><span id="initial"></span></button>
-<dialog id="online61"><form method="dialog"><button>关闭</button></form><h2>近期活跃</h2><p>近 150 秒内连接过的管理员 · 本地时间</p><div id="list61"></div></dialog><dialog id="account"><form method="dialog"><button>关闭</button></form><div id="quick60"></div><h2>账号设置</h2><p id="identity"></p>
+<dialog id="online61" aria-labelledby="active62"><div class="head62"><h2 id="active62">近期活跃</h2><span id="count62"></span><form method="dialog"><button aria-label="关闭" title="关闭"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></form></div><div id="list61" role="list"></div><small class="caption62">近 150 秒内有连接的管理员 · 时间按本机时区显示</small></dialog><dialog id="account"><form method="dialog"><button>关闭</button></form><div id="quick60"></div><h2>账号设置</h2><p id="identity"></p>
 <label>昵称<input id="nickname" maxlength="24"></label><label>更换头像<input id="photoFile" type=file accept="image/png,image/jpeg,image/webp"></label>
 <button id="resetPhoto">恢复默认头像</button><p id="accountNote" role=status></p><button class="primary" id="saveProfile">保存设置</button><button id="signout">退出登录</button></dialog>
 <script>if(location.protocol==='file:')document.getElementById('msg').textContent='请先部署到 Firebase Hosting'</script>
-<script src="app.js?v=061" defer></script></html>
+<script src="app.js?v=062" defer></script></html>
