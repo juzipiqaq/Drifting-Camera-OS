@@ -30,7 +30,7 @@ export function preview(a,choices){
   const ids=new Set(a.c.filter(c=>c.pid===p.id).flatMap(c=>c.ids))
   const count=fn=>a.m.filter(m=>!m.deleted&&fn(m)).length
   const date=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)?d:''
-  return [{key:opt.key||'',title:title.slice(0,100),cameras,code:Object.hasOwn(types,p.code)?p.code:'',
+  return [{key:opt.key||'',title:title.slice(0,100),completed:p.completed===true,poster:opt.poster&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p.poster||'')?p.poster:'',cameras,code:Object.hasOwn(types,p.code)?p.code:'',
    start:date(p.start),end:date(p.end),members:count(m=>m.projects?.includes(p.id)),assigned:count(m=>ids.has(m.id))}]
  })
 }
@@ -73,7 +73,11 @@ export function board(el,projects){
     const tag=node(tile,'span',label);tag.className='tag57';tag.style.color=fg;tag.style.background=bg
     node(tag,'span',p.code||'')
     const name=node(tile,'span','');name.className='vname'
-    node(name,'b',p.title)
+    node(name,'b',(p.completed?'✓ ':'')+p.title)
+    if(p.poster&&/^data:image\/jpeg;base64,/.test(p.poster)){
+     const pic=node(tile,'img','');pic.src=p.poster;pic.alt='项目海报';pic.className='pic59'
+     if(selected){tile.classList.add('glass59');tile.style.setProperty('--cover','url("'+p.poster+'")')}
+    }
     node(name,'small',p.start?(p.start+(p.end?' 至 '+p.end:' 起')):'')
     const stats=node(tile,'span','');stats.className='vstats'
     for(const [k,v] of [['项目总人数',p.members],['已分配人数',p.assigned],['本项目相机数',cs.length],['已发布',cs.filter(c=>c.pub==='已发布').length]]){

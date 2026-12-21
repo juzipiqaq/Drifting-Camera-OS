@@ -58,6 +58,12 @@ function editM(i) {
         !confirm("更改城市将更新已关联的路线，继续？")
       )
         return false;
+      const norm59=x=>String(x||'').normalize('NFKC').trim().toLowerCase()
+      const same=db.m.filter(x=>!x.deleted&&x.id!==m.id&&['wx','email','phone','name'].some(k=>{
+        const clean=t=>k==='phone'?norm59(t).replace(/[^0-9]/g,''):norm59(t)
+        return clean(v[k])&&clean(v[k])===clean(x[k])&&(!i&&i!==0||clean(v[k])!==clean(m[k]))
+      }))
+      if(same.length&&!confirm('可能重复：'+same.map(x=>x.name).join('、')+'。姓名或联系方式相同，仍要保存？'))return false
       v.img = await picture($("#photo").files[0], m.img);
       if((m.currentSlot||1)!==v.currentSlot){
         for(const c of db.c)if(c.ids.includes(m.id)){

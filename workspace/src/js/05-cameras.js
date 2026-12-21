@@ -41,7 +41,7 @@ function editC(i) { if(db.c[i])pid=db.c[i].pid;
         (c.type==="外派"?field("suffix","EX 后两位 · 城市缩写",c.suffix||c.num.match(/^\d{2}EX([A-Z]{2})/)?.[1]||"XX","text",'required pattern="[A-Za-z]{2}" maxlength=2 oninput="updateCityCode(true)"'):""),
         cityF("lab", "冲扫店城市", c.lab),
       ) +
-      "</div><div id=move><h3>拍摄顺序</h3><div class=row>" +
+      "</div><div id=move><div id=flow59></div><h3>拍摄顺序</h3><div class=row>" +
       btn("推荐分配", "autoPlan()") +
       btn("＋ 增加一站", "addStop()") +
       btn("移除末站", "removeStop()") +
@@ -56,7 +56,7 @@ function editC(i) { if(db.c[i])pid=db.c[i].pid;
         ]),
         fee("printFee", "冲洗费 ¥", c.printFee),
         fee("scanFee", "扫描费 ¥", c.scanFee),
-        field("link", "电子素材链接", c.link),
+        field("link", "电子素材链接", c.link)+'<div id="asset59">'+asset59(c.link)+'</div>',
         fee("other", "其他支出 ¥", c.other),
         field("valid", "有效照片数", c.valid, "number", "min=0"),
         field("frames", "总张数", c.frames || 27, "number", "min=1"),
@@ -109,6 +109,7 @@ function editC(i) { if(db.c[i])pid=db.c[i].pid;
       Array(Math.max(0, (c.type === "常规" ? 3 : 1) - c.ids.length)).fill(""),
     ),
   );
+  D.querySelector("form").addEventListener("input",paintFlow59);
   preview();
   const parts=['base','move','film','publish'].map(id=>$('#'+id))
   parts[0].insertAdjacentHTML('beforebegin','<div class=camTabs>'+['基本信息','拍摄与物流','冲扫与返图','发布'].map((t,k)=>btn(t,'camTab('+k+')')).join('')+'</div>')
@@ -217,7 +218,7 @@ function shipping() {
           "</summary>" +
           fields(
             field("co", "快递公司", l.co),
-            field("no", "运单号", l.no),
+            field("no", "运单号", l.no)+'<button type=button onclick="copy59(this)">复制运单号</button>',
             field("state", "状态", l.state, [
               "待寄出",
               "运输中",
@@ -234,6 +235,7 @@ function shipping() {
       })
       .join("") +
     "<small>变更拍摄顺序会移除不再匹配的运单。末段为机身及底片回寄。</small>";
+  paintFlow59()
 }
 const color = (c) =>
     colors[db.c.indexOf(c)] ||

@@ -42,6 +42,20 @@ service cloud.firestore {
      && (request.resource.data.status=='rejected' || (request.resource.data.status=='approved' && resource.data.verified==true
        && getAfter(/databases/$(database)/documents/roles/$(uid)).data.active==true))));
   }
+  match /observerFeed/shared {
+   allow get: if request.auth != null && hasRole(['viewer']);
+   allow create,update: if editor() && (owner() || (head().at==request.time && head().uid==request.auth.uid))
+    && request.resource.data.keys().hasOnly(['version','data']) && request.resource.data.version==head().version
+    && request.resource.data.data is string && request.resource.data.data.toUtf8().size()<800000;
+  }
+  match /recycleBin/{entry} {
+   allow read,delete: if owner();
+   allow create: if editor() && head().at==request.time && head().uid==request.auth.uid
+    && request.resource.data.keys().hasOnly(['entries','version','manifest','at'])
+    && request.resource.data.at==request.time && request.resource.data.entries is string
+    && request.resource.data.version==head().version-1
+    && request.resource.data.manifest==get(/databases/$(database)/documents/workspaces/shared).data.manifest;
+  }
   match /presence/{uid}{
    allow read: if editor();
    allow create,update: if editor() && uid==request.auth.uid && request.resource.data.keys().hasOnly(['name','at']) && request.resource.data.at==request.time && request.resource.data.name is string && request.resource.data.name.size()<=24;

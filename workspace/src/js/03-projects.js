@@ -7,6 +7,7 @@ function editP(edit) {
       field("code","项目类型 / 代码",p.code,[["SP","SP · 春季"],["SU","SU · 夏季"],["AU","AU · 秋季"],["WI","WI · 冬季"],["EX","EX · 独立外派"],["TEST","TEST · 独立测试"]],edit&&cams().length?'disabled':'onchange="seasonChanged()"'),
       field("year","年份",p.year||p.start.slice(0,4),Array.from({length:51},(_,i)=>String(2000+i)),'onchange="seasonChanged()"'),
       req("name", "项目名称", p.name),
+      '<label><input type=checkbox name=completed '+(p.completed?'checked':'')+'> 项目已完成</label>',
       field("theme", "拍摄主题", p.theme),
       field("start", "开始日期", p.start, "date", "required"),
       field("end", "截止日期", p.end, "date"),
@@ -14,7 +15,7 @@ function editP(edit) {
 
     ),
     async (v) => {
-      v.code=v.code||p.code
+      v.completed=!!v.completed;v.code=v.code||p.code
       
       if (v.end && v.start > v.end) throw Error("截止日期早于开始日期");
       v.poster=await picture($("#posterFile").files[0],$("#removePoster")?.checked?"":p.poster);Object.assign(p, v);

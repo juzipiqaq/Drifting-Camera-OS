@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="/favicon.png" type="image/png"><title>漂流相机 · V0.5.8</title>
+<link rel="icon" href="/favicon.png" type="image/png"><title>漂流相机 · V0.5.9</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f5f7fa;color:#192a34;font:15px/1.6 system-ui,sans-serif}header{background:white;border-bottom:1px solid #e5e9ef;padding:16px 5%;display:flex;align-items:center;gap:10px}img{width:40px;height:40px;border-radius:50%}strong{font-size:19px}small,p{color:#607180}header small{margin-left:auto}main{max-width:540px;margin:5vh auto;padding:16px}section{border:1px solid #e1e7ef;border-radius:22px;background:white;padding:clamp(18px,5vw,32px);margin-bottom:16px}h1,h2{margin:0 0 12px;font-size:24px}h2{font-size:17px}label{display:block;margin:12px 0;font-weight:500}input,button{font:inherit;width:100%;border-radius:11px;border:1px solid #dce2ea;padding:11px 15px;background:white;color:inherit;margin-top:6px}button{cursor:pointer;font-weight:600}button:hover{border-color:#2473ec}.primary{color:white;background:#1366e9;border-color:transparent}button:disabled{opacity:.5;cursor:default}li{list-style:none;display:flex;justify-content:space-between;padding:11px 0;gap:6px;border-top:1px solid #edf1f5}ul{padding:0;margin:0}b{color:#627587;font-size:14px}b[data-ok=yes]{color:#087656}output{display:block;background:#eef5ff;border-radius:10px;padding:14px;color:#194d92;margin:12px 0;overflow-wrap:anywhere}#msg{color:#a33;overflow-wrap:anywhere}#msg:empty{display:none}#who{overflow-wrap:anywhere}button+button{margin-top:10px}
 
@@ -56,8 +56,30 @@ html.night #viewer .vcard.vcard{background:#192331!important;color:#f0f5fe!impor
 #viewer h1{font-size:28px;letter-spacing:-.02em}#viewer section .rail b{max-width:100%;min-width:0}
 #viewer>.rail{padding-top:5px;padding-bottom:5px}#viewer .tag57 span{letter-spacing:.12em}
 @media(max-width:520px){#workspaceBar{padding:10px 56px 10px 12px}#workspaceBar #syncState{display:block}#workspaceBar button{font-size:12px;padding:7px 9px}#viewer #viewBody .vcard{gap:9px}#viewer .vstats small{font-size:10px}#viewer>.rail strong{font-size:15px}#viewer>.rail{padding-left:12px}}
+
+#visibility{width:min(94vw,880px);max-height:88dvh;overflow:auto}
+#options56>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:18px 0}
+#options56>div>*:nth-child(-n+2){grid-column:span 2}
+#options56 label{display:flex;align-items:center;gap:6px;overflow-wrap:anywhere}
+#publish56{position:sticky;bottom:0}
+#presence span{display:inline-grid;place-items:center;background:#137d72;color:white;width:26px;height:26px;border-radius:100%;margin-left:-5px;border:1px solid white}
+#presence span:nth-child(even){background:#6053be}
+#rows>div,#rows>p{border-bottom:1px solid #8884;padding:12px 0}
+#viewer .vcard .pic59{width:84px;height:72px;object-fit:cover;border-radius:12px}
+#viewer .vcard.glass59{position:relative;isolation:isolate;overflow:hidden}
+.glass59:before{content:"";position:absolute;inset:-20px;background:var(--cover) center/cover;opacity:.24;filter:blur(16px);z-index:-1}
+html.night,html.night body{background:#101012!important;color:#f5f5f7!important}
+html.night :is(#workspaceBar,dialog,section,#viewer .vcard.vcard,header){background:#1c1c1e!important;color:#f5f5f7!important;border-color:#38383a!important}
+html.night :is(input,select,textarea,button:not(.primary)){background-color:#2c2c2e!important;color:#f5f5f7!important;border-color:#48484a!important}
+@media(max-width:680px){
+ #options56>div{grid-template-columns:1fr 1fr}
+ #viewer .vcard.vcard{display:flex;flex-wrap:wrap;gap:10px;padding:15px}
+ #viewer .vstats{width:100%;display:grid;grid-template-columns:1fr 1fr}
+ #viewer .vcard .pic59{width:100%;height:130px}
+ #workspaceBar{flex-wrap:wrap;overflow:auto;max-height:28dvh}
+}
 </style>
-<header id="topbar"><img src="brand.png" alt=""><strong>漂流相机</strong><small>V0.5.8</small></header><button id="theme" value="auto" aria-label="外观"></button>
+<header id="topbar"><img src="brand.png" alt=""><strong>漂流相机</strong><small>V0.5.9</small></header><button id="theme" value="auto" aria-label="外观"></button>
 <main id="diagnostic"><section><h1 id="loginTitle">账号登录</h1>
 <form id="login"><label id="nickBox" hidden>昵称<input id="newName" maxlength="24" required disabled autocomplete="nickname"></label><label>邮箱<input required type=email autocomplete=username id=email></label><label>密码<input required type=password id=pw autocomplete=current-password></label>
 <label id=repeatBox hidden>确认密码<input type=password id=repeat disabled required autocomplete=new-password></label>
@@ -66,7 +88,7 @@ html.night #viewer .vcard.vcard{background:#192331!important;color:#f0f5fe!impor
 <p role=alert id=msg></p><button id="updates">更新记录</button></section></main>
 <dialog id="news"><form method="dialog"><button>关闭</button></form><h2>更新记录</h2><div id="notes"></div></dialog>
 <main hidden id="viewer"><div class="rail"><strong>漂流相机 · 只读</strong><button id="toAccount">返回账号</button></div><p id="viewStatus"></p><div id="viewBody"></div></main>
-<dialog id="visibility"><form method="dialog"><button>关闭</button></form><h2>观察员可见范围</h2><p>选择一名观察员，勾选允许查看的项目。别名留空会跟随项目名更新；请核对项目名、内部编号与作品链接，避免开放私人资料。将展示类别、日期、人数和相机进度。城市路线需单独勾选。</p><label>观察员<select id="recipient"></select></label><div id="options56"></div><button id="publish56" class="primary">保存展示范围</button></dialog>
+<dialog id="visibility"><form method="dialog"><button>关闭</button></form><h2>观察员可见范围</h2><p>所有已启用的观察员共用一份看板。新项目默认勾选，保存后公开。请检查项目名、海报及作品链接是否含个人信息。成员名单、联系方式、费用和素材链接不展示。</p><select id="recipient" hidden></select><div id="options56"></div><button id="publish56" class="primary">保存展示范围</button></dialog>
 <dialog id="panel">
 <div class="rail"><strong>团队权限</strong><button id="dismiss">关闭</button></div>
 <div class="rail tabs"><button id="members">账号管理</button><button id="activity">保存记录</button></div>
@@ -77,7 +99,7 @@ html.night #viewer .vcard.vcard{background:#192331!important;color:#f0f5fe!impor
 <label>显示名称<input id="fname" required maxlength="24" placeholder="输入昵称"></label>
 <label>权限<select id="frole"><option value="viewer">观察员 · 查看已开放项目</option><option value="admin">管理员 · 读写业务资料，含联系方式</option></select></label>
 <label>账号状态<select id="factive"><option value="true">启用</option><option value="false">停用</option></select></label>
-<div class="rail"><button type="button" id="back">取消</button><button class="primary">保存权限</button></div></form></dialog><dialog id="versions"><h2 id="vh">历史与恢复</h2><div id="vmenu"><button id="cloud56">云端历史版本　›</button><button id="importFile">从本地备份恢复</button><button id="trash">回收站　›</button><button id="blank">新建空白工作区</button></div><div hidden id="sub56"><button id="return56">‹ 返回</button><p id="explain"></p><div id="rows"></div></div><form method="dialog"><button>关闭</button></form></dialog><div id="workspaceShell" hidden><div id="workspaceBar"><span><strong style="font-size:14px">V0.5.8</strong> · <b id="syncState" role="status" style="cursor:pointer">连接中</b></span><button hidden id="legacy">预览旧版云端数据</button><button disabled id="pull">加载新版本</button><button disabled id="push">保存到云端</button><button hidden id="merge">合并修改</button><button id="historyBtn">历史与恢复</button><button id="exportBtn">导出</button><button hidden id="teamBar">团队权限</button><button id="diagnose">账号首页</button><button id="presence"></button></div><iframe id="workspaceFrame" title="漂流相机共享管理工作区" sandbox="allow-scripts allow-downloads allow-modals" referrerpolicy="no-referrer"></iframe></div>
+<div class="rail"><button type="button" id="back">取消</button><button class="primary">保存权限</button></div></form></dialog><dialog id="versions"><h2 id="vh">历史与恢复</h2><div id="vmenu"><button id="activity59">操作记录　›</button><button id="cloud56">云端历史版本　›</button><button id="importFile">从本地备份恢复</button><button id="trash">回收站　›</button><button id="blank">新建空白工作区</button></div><div hidden id="sub56"><button id="return56">‹ 返回</button><p id="explain"></p><div id="rows"></div></div><form method="dialog"><button>关闭</button></form></dialog><div id="workspaceShell" hidden><div id="workspaceBar"><span><strong style="font-size:14px">V0.5.9</strong> · <b id="syncState" role="status" style="cursor:pointer">连接中</b></span><button hidden id="legacy">预览旧版云端数据</button><button disabled id="pull">加载新版本</button><button disabled id="push">保存到云端</button><button hidden id="merge">合并修改</button><button id="historyBtn">历史与恢复</button><button id="exportBtn">导出</button><button hidden id="teamBar">团队权限</button><button id="diagnose">账号首页</button><button id="presence"></button></div><iframe id="workspaceFrame" title="漂流相机共享管理工作区" sandbox="allow-scripts allow-downloads allow-modals allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer"></iframe></div>
 <button id="avatar" hidden aria-label="账号设置"><img hidden alt="" referrerpolicy="no-referrer" id="face"><span id="initial"></span></button>
 <dialog id="account"><form method="dialog"><button>关闭</button></form><h2>账号设置</h2><p id="identity"></p>
 <label>昵称<input id="nickname" maxlength="24"></label><label>更换头像<input id="photoFile" type=file accept="image/png,image/jpeg,image/webp"></label>

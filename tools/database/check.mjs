@@ -37,6 +37,10 @@ try{
    tx.set(doc(db,'auditLogs/'+log),{uid,version:n,changes:1,details:'contacts',at})
    tx.set(doc(db,'summaries/counts'),{version:n,projects:0,members:1,cameras:0})
    tx.set(r,{version:n,manifest:'[]',log,at,uid})
+   if(n===2){
+    tx.set(doc(db,'observerFeed/shared'),{version:n,data:'[]'})
+    tx.set(doc(db,'recycleBin/demo'),{version:1,manifest:'[]',entries:'[]',at})
+   }
    if(n===2)tx.set(doc(db,'viewerBoards/v'),{version:n,data:'[]'})
   })
  }
@@ -45,6 +49,11 @@ try{
  for(const p of [path,'memberContacts/1','viewerBoards/other','sharingPolicies/settings','profiles/a','roles/o','records054/contacts/items/1','staff054/v','viewer056/dashboard','snapshots/b','accessRequests/g'])await assertFails(read(v,p))
  for(const db of [guest,anon])for(const p of [path,'viewerBoards/v','memberContacts/1'])await assertFails(read(db,p))
  await assertFails(write(v,'viewerBoards/v',{version:2,data:'[]'}))
- await updateDoc(doc(o,'roles/v'),{active:false});await assertFails(read(v,'viewerBoards/v'))
+ assert.equal((await read(v,'observerFeed/shared')).data().version,2)
+ assert((await read(o,'recycleBin/demo')).exists())
+ for(const x of [guest,anon,a,v])await assertFails(read(x,'recycleBin/demo'))
+ for(const x of [guest,anon])await assertFails(read(x,'observerFeed/shared'))
+ await assertFails(write(v,'observerFeed/shared',{version:2,data:'[]'}))
+ await updateDoc(doc(o,'roles/v'),{active:false});await assertFails(read(v,'observerFeed/shared'));await assertFails(read(v,'viewerBoards/v'))
  console.log('PASS: approvals, role isolation, live save, history, redaction boundaries, revocation')
 }finally{await env.cleanup()}

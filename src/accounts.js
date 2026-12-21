@@ -125,7 +125,10 @@ export function accounts(auth,db,logout){
    if(p.role==='owner')stops.push(onSnapshot(query(collection(db,'accessRequests'),where('status','==','pending')),s=>{if(id===nonce)renderRequests(s)},()=>{$('requests').textContent='加载申请失败'}))
    const draw=()=>{
     const active=online.filter(x=>x.at&&Date.now()-x.at.toMillis()<150000)
-    $('presence').textContent=active.length?'近期在线 '+active.length:''
+    const bar=$('presence');bar.replaceChildren()
+    for(const person of active.slice(0,4)){const item=document.createElement('span');item.textContent=Array.from(person.name||'管')[0];item.title=person.name;bar.append(item)}
+    if(active.length)bar.append(' '+active.length+' 人活跃')
+    bar.setAttribute('aria-label','近期活跃：'+active.map(x=>x.name).join('、'))
     $('presence').title=active.map(x=>x.name).join('、')
    }
    const beat=()=>{if(!document.hidden)setDoc(doc(db,'presence',u.uid),{name:name().slice(0,24),at:serverTimestamp()}).catch(()=>{});draw()}

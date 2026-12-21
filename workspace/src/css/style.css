@@ -418,3 +418,46 @@ html.night{color-scheme:dark;background:#10141b}
 .night nav b svg,.night button svg{background:transparent!important;border-radius:0;color:inherit}
 .night nav button.on{color:#fff!important}
 .night .projectCard .season,.night .projectCard .season small{color:var(--fg)!important;background:var(--bg)!important}
+
+#menu59,#shade59,#close59{display:none}
+.season{position:relative}
+.done59{position:absolute;left:-5px;top:-5px;border-radius:50%;background:#198557;color:white!important;font:700 14px/23px system-ui;width:23px;text-align:center;box-shadow:0 0 0 2px #fff}
+html.night{color-scheme:dark;background:#000}
+html.night body,html.night main{background:#101012!important;color:#f5f5f7!important}
+html.night body :is(aside,section,dialog,article,.projectCard,.workspaceBar,.card,#menu59){background-color:#1c1c1e!important;color:#f5f5f7!important;border-color:#38383a!important}
+html.night body :is(input,select,textarea,details){background-color:#2c2c2e!important;color:#f5f5f7!important;border-color:#48484a!important}
+html.night body nav button.on,html.night body nav button.on b{background:#0a84ff29!important;color:#64b5ff!important}
+@media(max-width:920px){
+ #menu59{display:block;margin:10px 16px;font-size:16px;font-weight:650}
+ #side59{display:none}
+ .drawer59 #shade59{display:block;position:fixed;inset:0;width:100%;height:100%;background:#0006;z-index:998;border:none;border-radius:0}
+ .drawer59 #side59{display:block;position:fixed;inset:0 auto 0 0;width:min(82vw,310px);height:100dvh;background:white;overflow:auto;z-index:999;padding:16px}
+ .drawer59{overflow:hidden}
+ #side59 nav{display:grid;overflow:visible;gap:4px}
+ #side59 nav button{width:100%;min-height:44px;text-align:left}
+ #close59{display:block;margin-left:auto}
+ dialog{max-width:96vw;max-height:94dvh}
+ input,textarea,select{min-width:0;max-width:100%;font-size:16px}
+}
+@media(max-width:650px){
+ main .projectCard{display:grid!important;grid-template-columns:68px minmax(0,1fr) 15px;gap:12px;padding:16px;text-align:left;align-items:center}
+ main .projectCard .season{grid-area:1/1;width:68px;height:68px;font-size:13px;padding:4px}
+ main .projectCard .pname{grid-area:1/2;overflow-wrap:anywhere;min-width:0}
+ main .projectCard .pname b{font-size:17px}
+ main .projectCard .arrow{grid-area:1/3}
+ main .projectCard .poster{grid-column:1/-1;width:100%;height:135px;object-fit:cover}
+ main .projectCard .counts{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;border-top:1px solid #8883;padding-top:12px}
+ main .projectCard .counts small{font-size:12px}
+ main .projectCard .counts b{font-size:16px}
+ .fields{grid-template-columns:minmax(0,1fr)!important}
+}
+#flow59{margin:14px 0;padding:18px 16px 8px;border:1px solid #8884;border-radius:18px}
+#flow59 header{position:static;background:none;padding:0;margin:0 0 17px;display:flex;justify-content:space-between;align-items:center}
+#flow59 strong{font-size:21px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#flow59 button{--dot:#90939b;display:flex;justify-content:space-between;width:100%;gap:10px;align-items:start;position:relative;background:transparent;color:inherit;padding:0 0 18px 24px;border:0;text-align:left;font-size:14px;line-height:20px}
+#flow59 button:before{content:"";position:absolute;left:3px;top:5px;border-radius:50%;background:var(--dot);width:10px;height:10px}
+#flow59 button:not(:last-child):after{content:"";position:absolute;left:7px;top:19px;bottom:-1px;width:2px;background:#8884}
+#flow59 .now{--dot:#007aff}#flow59 .past{--dot:#199767}#flow59 .problem{--dot:#ee5448}
+#flow59 button b{color:var(--dot);white-space:nowrap;font-size:12px}
+#flow59 button small{display:block;margin-top:4px;font-size:12px}
+#flow59 .now:before{box-shadow:0 0 0 4px #007aff24}
