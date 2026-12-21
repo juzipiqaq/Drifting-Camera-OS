@@ -1,4 +1,5 @@
 function save() {
+  if(view60)return;
   changed056=true;
   for(const m of db.m)if(!m.deleted&&participated(m))m.everJoined=true;db.rev++;
   try {
@@ -9,7 +10,7 @@ function save() {
   }
   render();
 }
-function go(i,focus=false) {onlyStar=false;yearFilter=statusFilter="";showRoster=true; scope=focus?pid:"*"; if(i===0)detail=false;
+function go(i,focus=false) {if(view60&&![0,2,3,4,6,8].includes(i))return;onlyStar=false;yearFilter=statusFilter="";showRoster=true; scope=focus?pid:"*"; if(i===0)detail=false;
   page = i;
   filter = search = "";
   zoom = 1;
@@ -18,7 +19,7 @@ function go(i,focus=false) {onlyStar=false;yearFilter=statusFilter="";showRoster
 function render() {
   for(const m of db.m)if(participated(m))m.everJoined=true;
   if (!project()) pid = db.p[0]?.id;
-  $("nav").innerHTML = [0,1,2,3,4,6,5,7,8]
+  $("nav").innerHTML = (view60?[0,2,3,4,6,8]:[0,1,2,3,4,6,5,7,8])
     .map(i =>
       btn(
         "<b>" + icon(i) + "</b>" + tabs[i],
@@ -47,6 +48,7 @@ function render() {
         : "") +
       btn("＋ 新建项目", "editP()", "primary") +
       "</div></header>";
+  if(view60&&!db.p.length&&page!==8){$("main").innerHTML="<h1>"+tabs[page]+"</h1><section>暂无获授权的项目</section>";return}
   if(page===8){$("main").innerHTML=changes()+rosterTools();return}
   if(!page&&(!detail||!p)){
     $("main").innerHTML='<header><div><small>漂流相机　/　全部项目</small><h1>项目管理</h1></div>'+btn('＋ 新建项目','editP()','primary')+'</header>'+overview()+rosterTools()
@@ -66,9 +68,9 @@ function render() {
       btn("编辑项目", "editP(true)")+btn("删除项目","deleteProject()","danger") +
       "</header>" +
       stats([
-        ["项目总人数",projectSize(pid)],["已分配人数",assigned(pid).length],["本项目相机数",a.length],
+        ["项目总人数",view60?p.members:projectSize(pid)],["已分配人数",view60?p.assigned:assigned(pid).length],["本项目相机数",a.length],
         ["正在拍摄", a.filter((c) => progress(c).status === "拍摄中").length],
-        ["累计支出", money(a.reduce((s, c) => s + cost(c), 0))],
+        ["累计支出", view60?"—":money(a.reduce((s, c) => s + cost(c), 0))],
       ]) +
       "</div>" + "<div class=split><section><header><h3>漂流足迹</h3>" +
       btn("展开地图 ↗", "go(3,true)") +
@@ -79,14 +81,14 @@ function render() {
       "</header>" +
       cameraRows(a) +
       "<br>" +
-      rosterPanel() +
+      (view60?"<hr><h3>项目成员</h3><small>无权查看成员名单</small>":rosterPanel()) +
       "</section></div>";
   else if (page === 3) body = mapPage(a);
   else if (page === 5) body = finance(a);else if(page===7)body=analysisPage(a);
   else {
     let members = page === 1;
     body =
-      '<header><form class=queryBar onsubmit="event.preventDefault();runQuery()"><input type=search id=queryInput aria-label="搜索" placeholder="搜索姓名、城市或编号" value="' +
+      '<header><form class=queryBar onsubmit="event.preventDefault();runQuery()"><input type=search id=queryInput aria-label="搜索" placeholder="搜索城市、编号或关键词" value="' +
       esc(search) +
       '" oninput="runQuery()"><button type=submit>搜索</button></form><div class=row>' +
       (members
@@ -107,7 +109,7 @@ function cameraRows(a) {
       .map((c) => {
         let r = progress(c);
         return (
-          '<div class="row line '+(c.urgent?'rush':'')+'" onclick="editC(' +
+          '<div class="row line '+(c.urgent?'rush':'')+'" '+(view60?'data-readonly="(':'onclick="editC(') +
           db.c.indexOf(c) +
           ')"><div><b>' +
           urgentTitle(c)+esc(c.num) +

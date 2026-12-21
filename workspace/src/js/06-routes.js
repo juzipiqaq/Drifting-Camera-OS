@@ -40,7 +40,7 @@ function mapView(a, full, share = false) {
       if(z&&b)b=[b[0]+Math.round((z[0]-b[0])/3600)*3600,b[1]];
       if (!z) return;
       let [x, y, p] = z;
-      if (i <= r.i && i > 0 && i <= stopsOf(c).length) {
+      if (i <= r.i && (view60 || (i > 0 && i <= stopsOf(c).length))) {
         lit.add(p);
         if(i<r.i||i===r.i&&r.trans)finished.add(p)
         else if(i===r.i&&r.status==='拍摄中')shooting.add(p)
@@ -144,9 +144,9 @@ function mapPage(a) {
   return (
     '<header class=mapbar><select id=area onchange="area=this.value;zoom=1;render()">'+opts(["自动","世界","大洋洲","亚洲","中国","日本","新加坡","美国"],area)+'</select><select onchange="filter=this.value;render()">' +
     opts([["", "全部相机"], ...a.map((c) => [c.id, c.num+" · "+db.p.find(p=>p.id===c.pid).name])], filter) +
-    "</select><label><input type=checkbox " +
+    "</select>"+(view60?"":"<label><input type=checkbox " +
     (layer ? "checked" : "") +
-    ' onchange="layer=this.checked;render()"> 成员图层</label>' +
+    ' onchange="layer=this.checked;render()"> 成员图层</label>') +
     "<div class=zoomset>"+btn("−", "mapScale(zoom-.5)") +
     btn("＋", "mapScale(zoom+.5)") +
     btn("复位","zoom=1;render()")+"</div>"+btn("导出脱敏路线图", "shareMap()", "primary")+btn("导出含姓名路线图","privateMap()") +
@@ -156,7 +156,7 @@ function mapPage(a) {
     s
       .map(
         (c) =>
-          '<div class="routeCard '+(c.urgent?'rush':'')+'" style="--route:'+color(c)+'" onclick="editC(' +
+          '<div class="routeCard '+(c.urgent?'rush':'')+'" style="--route:'+color(c)+'" '+(view60?'data-readonly="(':'onclick="editC(') +
           db.c.indexOf(c) +
           ')"><b style="color:' +
           color(c) +
@@ -181,8 +181,8 @@ function privateMap(){
  $('#confirmExport').onclick=()=>{if($('#permit').checked){D.close();shareMap(true)}}
  D.showModal()
 }
-function located(c){return [cameraAddress(c,c.ids[0])?.city,c.origin,c.manualCity].some(n=>Object.hasOwn(cities,n))}
-function mapPath(c){
+function located(c){if(view60)return c.path.some(n=>Object.hasOwn(cities,n));return [cameraAddress(c,c.ids[0])?.city,c.origin,c.manualCity].some(n=>Object.hasOwn(cities,n))}
+function mapPath(c){if(view60)return route(c);
  const path=route(c)
  path[0]=c.origin||''
  if(!path[1]&&c.ids.length)path[1]=path[0]

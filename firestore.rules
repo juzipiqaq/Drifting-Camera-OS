@@ -7,6 +7,9 @@ service cloud.firestore {
   }
   function owner(){return request.auth != null && hasRole(['owner']);}
   function editor(){return request.auth != null && hasRole(['owner','admin']);}
+  function available(uid) {
+   return !exists(/databases/$(database)/documents/accountRemovals/$(uid));
+  }
   match /roles/{uid} {
    allow get: if request.auth != null && (uid == request.auth.uid || owner());
    allow list: if owner();
@@ -15,13 +18,13 @@ service cloud.firestore {
     return d.keys().hasOnly(['name','icon','role','active']) && d.name is string && d.name.size()>0
      && d.name.size()<=24 && d.icon is string && d.icon.size()<=12 && d.active is bool && d.role in ['admin','viewer'];
    }
-   allow create: if owner() && valid();
-   allow update: if owner() && resource.data.role != 'owner' && valid();
+   allow create: if owner() && valid() && available(uid);
+   allow update: if owner() && resource.data.role != 'owner' && valid() && available(uid);
   }
   match /profiles/{uid}{
    allow get: if request.auth!=null && (request.auth.uid==uid || owner());
    allow list: if owner();
-   allow create,update: if request.auth!=null && request.auth.uid==uid
+   allow create,update: if request.auth!=null && request.auth.uid==uid && available(uid)
      && request.resource.data.keys().hasOnly(['nickname','photo'])
      && request.resource.data.nickname is string && request.resource.data.nickname.size()>0 && request.resource.data.nickname.size()<=24
      && request.resource.data.photo is string && request.resource.data.photo.size()<48000;
@@ -29,7 +32,7 @@ service cloud.firestore {
   match /accessRequests/{uid}{
    function applicant(){
     let d=request.resource.data;
-    return request.auth.uid==uid && !exists(/databases/$(database)/documents/roles/$(uid))
+    return request.auth.uid==uid && available(uid) && !exists(/databases/$(database)/documents/roles/$(uid))
      && d.keys().hasOnly(['name','email','verified','status','at']) && d.status=='pending'
      && d.email==request.auth.token.email && d.verified==request.auth.token.email_verified
      && d.name is string && d.name.size()>0 && d.name.size()<=24 && d.at==request.time;
@@ -59,16 +62,6 @@ service cloud.firestore {
   match /presence/{uid}{
    allow read: if editor();
    allow create,update: if editor() && uid==request.auth.uid && request.resource.data.keys().hasOnly(['name','at']) && request.resource.data.at==request.time && request.resource.data.name is string && request.resource.data.name.size()<=24;
-  }
-  match /sharingPolicies/settings {
-   allow get: if editor();
-   allow create,update: if owner() && request.resource.data.keys().hasOnly(['config','readers']) && request.resource.data.readers is list && request.resource.data.config is string && request.resource.data.config.size()<60000;
-  }
-  match /viewerBoards/{uid} {
-   allow get: if request.auth != null && uid==request.auth.uid && hasRole(['viewer']) && (resource==null || resource.data.data=='[]' || uid in get(/databases/$(database)/documents/sharingPolicies/settings).data.readers);
-   allow create,update: if editor() && (owner() || (head().at==request.time && head().uid==request.auth.uid && uid in get(/databases/$(database)/documents/sharingPolicies/settings).data.readers))
-    && request.resource.data.keys().hasOnly(['version','data']) && request.resource.data.version==head().version
-    && request.resource.data.data is string && request.resource.data.data.toUtf8().size()<800000;
   }
   function head(){return getAfter(/databases/$(database)/documents/workspaces/shared).data;}
   function slot(v){return ['a','b','c','d','e'][v % 5];}

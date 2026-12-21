@@ -461,3 +461,28 @@ html.night body nav button.on,html.night body nav button.on b{background:#0a84ff
 #flow59 button b{color:var(--dot);white-space:nowrap;font-size:12px}
 #flow59 button small{display:block;margin-top:4px;font-size:12px}
 #flow59 .now:before{box-shadow:0 0 0 4px #007aff24}
+
+/* V0.6.0 */
+main,main .split>*,main .routeLayout>*,main .grid>*,main .projectCard .pname{min-width:0}
+main .projectCard .pname,main .compact article,main .projectTitle h2{overflow-wrap:anywhere}
+main .projectCard .season .done59{display:grid;place-items:center;width:23px;height:23px;min-height:0;box-sizing:border-box;line-height:1;padding:0;aspect-ratio:1}
+html.readonly60 :is(article,.routeCard,[data-readonly]){cursor:default}
+#side59 nav button b{display:inline-grid;place-items:center;width:22px;height:22px;flex:none;padding:0}
+#side59 nav button b svg{display:block;width:20px;height:20px;max-width:100%;max-height:100%;background:transparent!important;stroke:currentColor}
+html.night #side59 nav button:not(.on),html.night #close59{background:#1c1c1e!important;color:#e5e5ea!important}
+html.night #side59 nav button.on{background:#15365a!important;color:#9acbff!important}
+html.night #side59 nav button :is(b,svg,path){color:inherit!important;background:transparent!important}
+html.night #side59 .logo,html.night #side59 .logo img{border-radius:50%;overflow:hidden;background:transparent!important}
+html.night .rosterTools button:not(.primary),html.night .zoomset button{background:#2c2c2e!important;color:#f5f5f7!important;border-color:#48484a!important}
+@media(max-width:920px){
+ main .projectCard .poster{display:none!important}
+ #menu59{position:sticky;top:0;z-index:90;width:100%;border:0;border-bottom:1px solid #8883;border-radius:0;margin:0;padding:12px 18px;text-align:left;background:#fff;min-height:46px}
+ .drawer59 #side59{box-sizing:border-box;padding:14px 14px max(68px,env(safe-area-inset-bottom));overscroll-behavior:contain}
+ body.drawer59{overflow:hidden}
+ #side59 nav button{min-height:48px;border-radius:12px;display:flex;gap:12px;align-items:center;justify-content:flex-start}
+ #close59{min-height:42px;margin:0 0 8px auto}
+ main .grid.compact,main .routeLayout,main .split{grid-template-columns:minmax(0,1fr)}
+ main .mapbar,main .sortbar,main header{flex-wrap:wrap}
+ main select,main .queryBar,main .queryBar input,main .projectTitle .poster{min-width:0;max-width:100%}
+ main .projectTitle .poster{display:block;object-fit:contain}
+}

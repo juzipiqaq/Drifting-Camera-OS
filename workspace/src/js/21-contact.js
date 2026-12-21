@@ -57,6 +57,6 @@ function importWarning(){
  D.showModal()
 }
 function rosterTools(){
- const extra=page===1?['快捷新建成员','editM()']:page===0?['快捷新建项目','editP()']:null
+ const extra=view60?null:page===1?['快捷新建成员','editM()']:page===0?['快捷新建项目','editP()']:null
  return '<div class=rosterTools><button type=button title="回到顶部" aria-label="回到顶部" onclick="window.scrollTo({top:0,behavior:matchMedia(\'(prefers-reduced-motion: reduce)\').matches?\'instant\':\'smooth\'})">↑</button>'+(extra?'<button type=button class=primary title="'+extra[0]+'" aria-label="'+extra[0]+'" onclick="'+extra[1]+'">＋</button>':'')+'</div>'
 }

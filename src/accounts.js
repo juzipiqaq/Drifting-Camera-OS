@@ -75,7 +75,7 @@ export function accounts(auth,db,logout){
    row.textContent=r.name+' · '+r.email+' · '+(r.verified?'邮箱已验证':'等待邮箱验证')
    root.append(row)
    const decide=async role=>{
-    if(!confirm('请核对 '+r.email+' 的身份。确认'+({admin:'授予管理员权限（含所有成员联系方式）',viewer:'设为观察员（需另分配项目）',reject:'拒绝申请'}[role])+'？'))return
+    if(!confirm('请核对 '+r.email+' 的身份。确认'+({admin:'授予管理员权限（含所有成员联系方式）',viewer:'设为观察员（可查看全部脱敏项目）',reject:'拒绝申请'}[role])+'？'))return
     try{
      await runTransaction(db,async tx=>{
       const p=doc(db,'roles',d.id),v=(await tx.get(d.ref)).data()

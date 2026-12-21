@@ -41,11 +41,12 @@ try{
     tx.set(doc(db,'observerFeed/shared'),{version:n,data:'[]'})
     tx.set(doc(db,'recycleBin/demo'),{version:1,manifest:'[]',entries:'[]',at})
    }
-   if(n===2)tx.set(doc(db,'viewerBoards/v'),{version:n,data:'[]'})
   })
  }
- await head(o,1);await read(v,'viewerBoards/v');await write(o,'sharingPolicies/settings',{config:'{}',readers:['v']});await head(a,2)
- assert.equal((await read(v,'viewerBoards/v')).data().version,2)
+ await head(o,1);await head(a,2)
+ await assertFails(read(v,'viewerBoards/v'))
+ await assertFails(write(o,'sharingPolicies/settings',{config:'{}',readers:['v']}))
+ await assertFails(write(o,'accountRemovals/a',{locked:true}))
  for(const p of [path,'memberContacts/1','viewerBoards/other','sharingPolicies/settings','profiles/a','roles/o','records054/contacts/items/1','staff054/v','viewer056/dashboard','snapshots/b','accessRequests/g'])await assertFails(read(v,p))
  for(const db of [guest,anon])for(const p of [path,'viewerBoards/v','memberContacts/1'])await assertFails(read(db,p))
  await assertFails(write(v,'viewerBoards/v',{version:2,data:'[]'}))
@@ -55,5 +56,8 @@ try{
  for(const x of [guest,anon])await assertFails(read(x,'observerFeed/shared'))
  await assertFails(write(v,'observerFeed/shared',{version:2,data:'[]'}))
  await updateDoc(doc(o,'roles/v'),{active:false});await assertFails(read(v,'observerFeed/shared'));await assertFails(read(v,'viewerBoards/v'))
+ await env.withSecurityRulesDisabled(async c=>{await write(c.firestore(),"accountRemovals/v",{state:"deleted"})})
+ await assertFails(write(v,"profiles/v",{nickname:"test",photo:""}))
+ await assertFails(updateDoc(doc(o,"roles/v"),{active:true}))
  console.log('PASS: approvals, role isolation, live save, history, redaction boundaries, revocation')
 }finally{await env.cleanup()}

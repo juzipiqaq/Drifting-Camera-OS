@@ -11,8 +11,8 @@ function overview(){
  if(!db.p.length)return '<section><h2>还没有项目</h2>点击「新建项目」，创建季度漂流、快闪外派或测试项目。</section>'
  const visible=sortedProjects().filter(p=>groupFilter==='all'||(groupFilter==='season'?seasons()[p.code]:p.code===groupFilter))
  return '<header><div class=row><select id=kindFilter onchange="groupFilter=this.value;render()">'+opts([['all','全部项目'],['season','季节项目'],['EX','外派'],['TEST','测试']],groupFilter)+'</select><small>'+visible.length+' 个项目</small></div>'+sortControl(0)+'</header>'+(visible.length?'':empty)+visible.map(p=>{
- const [label,fg,bg]=types[p.code]||['其他','#455464','#efefff'],a=db.c.filter(c=>c.pid===p.id),n=assigned(p.id).length
- return '<button class=projectCard style="--fg:'+fg+';--bg:'+bg+'" onclick="openProject(db.p['+db.p.indexOf(p)+'].id)"><span class=season>'+(p.completed?'<i class="done59" aria-label="已完成">✓</i>':'')+''+label+'<small>'+esc(p.code)+'</small></span><span class=pname><b>'+esc(p.name)+'</b><span>'+esc(p.theme)+'</span><small>'+esc(p.start)+(p.end?' 至 '+esc(p.end):' 起')+'</small>'+projectNote(p)+'</span>'+poster(p)+'<span class=counts>'+[['项目总人数',projectSize(p.id)],['已分配人数',n],['本项目相机数',a.length],['支出',money(a.reduce((s,c)=>s+cost(c),0))]].map(([t,v])=>'<span><small>'+t+'</small><b>'+v+'</b></span>').join('')+'</span><span class=arrow>›</span></button>'}).join('')
+ const [label,fg,bg]=types[p.code]||['其他','#455464','#efefff'],a=db.c.filter(c=>c.pid===p.id),n=view60?p.assigned:assigned(p.id).length
+ return '<button class=projectCard style="--fg:'+fg+';--bg:'+bg+'" onclick="openProject(db.p['+db.p.indexOf(p)+'].id)"><span class=season>'+(p.completed?'<i class="done59" aria-label="已完成">✓</i>':'')+''+label+'<small>'+esc(p.code)+'</small></span><span class=pname><b>'+esc(p.name)+'</b><span>'+esc(p.theme)+'</span><small>'+esc(p.start)+(p.end?' 至 '+esc(p.end):' 起')+'</small>'+projectNote(p)+'</span>'+poster(p)+'<span class=counts>'+[['项目总人数',view60?p.members:projectSize(p.id)],['已分配人数',n],['本项目相机数',a.length],['支出',view60?'—':money(a.reduce((s,c)=>s+cost(c),0))]].map(([t,v])=>'<span><small>'+t+'</small><b>'+v+'</b></span>').join('')+'</span><span class=arrow>›</span></button>'}).join('')
 }
 function camTab(n){['base','move','film','publish'].forEach((id,k)=>{$('#'+id).hidden=n!==k;D.querySelectorAll('.camTabs button')[k].classList.toggle('on',n===k)});D.scrollTop=0}
 function journey(c){let r=progress(c);return '<div class=journey>'+route(c).map((city,k)=>'<span class="'+(k<r.i||r.status==='已回总部'?'past':k===r.i?'now':'')+'">'+esc(city||['商家',...c.ids.map((_,j)=>'第'+(j+1)+'站'),'冲扫店','总部'][k])+'</span>').join('')+'</div>'}
@@ -37,7 +37,8 @@ function grouped(){
  if(!a.length&&(q||pub||lab))return ''
  return '<section class=group><header><h2>'+esc(p.name)+' <small>· '+a.length+' 台</small></h2>'+(pub||lab?'':btn('＋ 相机','startCamera('+db.p.indexOf(p)+')'))+'</header><div class="grid compact">'+(a.map(c=>{
  let r=progress(c),line=lab?'冲洗 '+money(c.printFee||0)+' · 扫描 '+money(c.scanFee||0)+(c.link?' · 已存链接':''):pub?[c.channel||'未选平台',c.posted||'未填日期',c.post&&!postButton(c.post)?'请核对链接':''].filter(Boolean).join(' · '):[r.city||'城市待填',c.ids.length+' 位成员',legs(c).filter(l=>l.state==='已签收').length+'/'+legs(c).length+' 段签收'].join(' · ')
- return '<article class="'+(c.urgent?'rush':'')+'" onclick="editC('+db.c.indexOf(c)+')"><header><b>'+urgentTitle(c)+esc(c.num)+'</b>'+badgeFor(lab?c.digital||'待冲扫':pub?c.pub||'未发布':r.status)+'</header>'+noteBlock(c)+'<div class=model>'+esc(c.model)+' · '+esc(c.type)+'</div><small>'+esc(line)+'</small>'+(lab?asset59(c.link):pub?postButton(c.post):'')+'</article>'
+ if(view60)line=lab?'有效 '+(c.valid??'—')+' / '+(c.frames??'—')+' 张 · 费用 —':pub?(c.posted||'—'):(r.city+' · 成员 —')
+ return '<article class="'+(c.urgent?'rush':'')+'" '+(view60?'':'onclick="editC('+db.c.indexOf(c)+')"')+'><header><b>'+urgentTitle(c)+esc(c.num)+'</b>'+badgeFor(lab?c.digital||'待冲扫':pub?c.pub||'未发布':r.status)+'</header>'+noteBlock(c)+'<div class=model>'+esc(c.model)+' · '+esc(c.type)+'</div><small>'+esc(line)+'</small>'+(lab?asset59(c.link):pub?postButton(c.post):'')+'</article>'
  }).join('')||'<small>尚未添加相机</small>')+'</div></section>'
  }).join('')||empty
 }

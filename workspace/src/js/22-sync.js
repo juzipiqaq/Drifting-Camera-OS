@@ -1,5 +1,5 @@
 let changed056=false;
-if(parent!==window){
+if(parent!==window&&!window.location?.hash?.includes("readonly")){
  window.addEventListener('message',e=>{
   if(e.source!==parent||e.data!=='connect054'||!e.ports[0]||cloudPort)return
   cloudPort=e.ports[0]
