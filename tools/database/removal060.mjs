@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {initializeApp,deleteApp} from 'firebase-admin/app'
 import {getFirestore,FieldValue} from 'firebase-admin/firestore'
 import {getAuth} from 'firebase-admin/auth'
-import {remove} from '../../functions/remove.js'
+import {remove} from './remove.js'
 for(const host of [process.env.FIRESTORE_EMULATOR_HOST,process.env.FIREBASE_AUTH_EMULATOR_HOST]){
  assert(/^(127\.0\.0\.1|localhost):[0-9]+$/.test(host||''),'必须使用本地 Auth 和 Firestore 模拟器')
 }

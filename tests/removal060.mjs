@@ -1,4 +1,4 @@
-import {remove} from '../functions/remove.js'
+import {remove} from '../tools/database/remove.js'
 import assert from 'node:assert/strict'
 const records=new Map([['roles/owner1',{role:'owner',active:true}],['roles/admin1',{role:'admin',active:true}],['roles/owner2',{role:'owner',active:true}],['projects/admin1',{name:'keep'}]])
 const db={doc:x=>x,runTransaction:f=>f({get:k=>({data:()=>records.get(k)}),set:(k,v)=>records.set(k,v),update:(k,v)=>records.set(k,{...records.get(k),...v}),delete:k=>records.delete(k)})}
