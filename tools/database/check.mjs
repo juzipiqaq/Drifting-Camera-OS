@@ -26,6 +26,8 @@ try{
  await write(o,'roles/a',role('admin'))
  await assertFails(write(a,'roles/a',role('owner')))
  await write(a,'presence/a',{name:'Demo',at:serverTimestamp()})
+ await write(a,'presence/a',{name:'Demo',at:serverTimestamp(),role:'admin',section:4,photo:''})
+ await assertFails(write(a,'presence/a',{name:'Demo',at:serverTimestamp(),role:'owner',section:0,photo:''}))
  await assertFails(read(v,'presence/a'))
  const path='workspaces/shared',ref=doc(o,path)
  const head=async(db,n)=>{
@@ -44,6 +46,12 @@ try{
   })
  }
  await head(o,1);await head(a,2)
+ await read(o,'observerFeed/shared')
+ await assertFails(read(a,'observerFeed/shared'))
+ const off={active:false,removed:true}
+ await assertFails(updateDoc(doc(a,'roles/v'),off))
+ await assertFails(updateDoc(doc(o,'roles/o'),off))
+ await assertFails(updateDoc(doc(o,'roles/v'),{...off,role:'owner'}))
  await assertFails(read(v,'viewerBoards/v'))
  await assertFails(write(o,'sharingPolicies/settings',{config:'{}',readers:['v']}))
  await assertFails(write(o,'accountRemovals/a',{locked:true}))
@@ -55,7 +63,11 @@ try{
  for(const x of [guest,anon,a,v])await assertFails(read(x,'recycleBin/demo'))
  for(const x of [guest,anon])await assertFails(read(x,'observerFeed/shared'))
  await assertFails(write(v,'observerFeed/shared',{version:2,data:'[]'}))
- await updateDoc(doc(o,'roles/v'),{active:false});await assertFails(read(v,'observerFeed/shared'));await assertFails(read(v,'viewerBoards/v'))
+ await runTransaction(o,async tx=>{
+  tx.update(doc(o,'roles/v'),off)
+  tx.delete(doc(o,'presence/v'))
+ })
+ await assertFails(read(v,'observerFeed/shared'));await assertFails(read(v,'viewerBoards/v'))
  await env.withSecurityRulesDisabled(async c=>{await write(c.firestore(),"accountRemovals/v",{state:"deleted"})})
  await assertFails(write(v,"profiles/v",{nickname:"test",photo:""}))
  await assertFails(updateDoc(doc(o,"roles/v"),{active:true}))

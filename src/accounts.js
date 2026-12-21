@@ -1,9 +1,10 @@
 import {sendEmailVerification,sendPasswordResetEmail,reload} from 'firebase/auth'
 import {collection,doc,onSnapshot,setDoc,runTransaction,serverTimestamp,getDocFromServer,query,where} from 'firebase/firestore'
 const $=id=>document.getElementById(id)
-const msg=(s)=>{$('msg').textContent=s}
+const msg=(s)=>{$('msg').textContent=s;if(/连接|网络/.test(s))$('probe61').hidden=false}
 const button=(host,text,fn)=>{const b=document.createElement('button');b.textContent=text;b.onclick=fn;host.append(b)}
 export function accounts(auth,db,logout){
+ let section=0,excluded=new Set(),pending=null,refresh=()=>{}
  let prefs={},staff,user,photo='',online=[],stops=[],nonce=0
  const name=()=>prefs.nickname||staff?.name||user?.displayName||user?.email?.split('@')[0]||'用户'
  function paint(){
@@ -44,11 +45,11 @@ export function accounts(auth,db,logout){
  }
  $('forgot').onclick=async()=>{
   if(!$('email').reportValidity())return
-  try{await sendPasswordResetEmail(auth,$('email').value.trim())}catch{}
+  try{await sendPasswordResetEmail(auth,$('email').value.trim())}catch(e){if(e.code==='auth/network-request-failed')return msg('账号服务连接失败，请检查网络。')}
   msg('如果该邮箱支持密码登录，请查收重置邮件；未收到请检查地址、垃圾邮件或稍后重试。')
  }
  $('verify').onclick=async()=>{
-  try{await sendEmailVerification(user);msg('验证邮件已发送，完成后点击「我已验证」。')}catch{msg('发送失败，请稍后重试。')}
+  try{await sendEmailVerification(user);msg('验证邮件已发送，完成后点击「我已验证」。')}catch(e){msg(e.code==='auth/network-request-failed'?'无法连接验证服务，请检查网络后重试。':'未能发送，请稍后重试并检查垃圾邮件。')}
  }
  async function request(u,n){
   await runTransaction(db,async tx=>{
@@ -60,14 +61,16 @@ export function accounts(auth,db,logout){
  }
  $('verified').onclick=async()=>{
   try{await reload(user);await user.getIdToken(true);if(!user.emailVerified)return msg('尚未完成验证，请检查收件箱。')
-   await request(user,name());msg('邮箱已验证，请等待审批。')}catch{msg('验证刷新失败，请重新登录。')}
+   await request(user,name());msg('邮箱已验证，请等待审批。')}catch(e){msg(e.code==='auth/network-request-failed'?'无法连接验证服务，请检查网络。':'验证刷新失败，请重新登录。')}
  }
  function clear(){
-  ++nonce;stops.splice(0).forEach(f=>f());online=[];staff=null
+  excluded.clear();pending=null;refresh=()=>{};$('online61').close();$('list61').replaceChildren();$('presence').title='';$('presence').removeAttribute('aria-label');++nonce;stops.splice(0).forEach(f=>f());online=[];staff=null
   $('requests').replaceChildren();$('accessHelp').hidden=true;$('presence').textContent=''
   for(const k of ['manage','teamBar'])$(k).textContent='团队权限'
  }
- function renderRequests(snap){
+ function renderRequests(snapshot){
+  pending=snapshot
+  const docs=snapshot.docs.filter(d=>!excluded.has(d.id)),snap={docs,size:docs.length}
   const root=$('requests');root.replaceChildren()
   for(const k of ['manage','teamBar'])$(k).textContent='团队权限'+(snap.size?' · '+snap.size+' 待审':'')
   for(const d of snap.docs){
@@ -95,10 +98,10 @@ export function accounts(auth,db,logout){
  }
  let profileOff=()=>{}
  function begin(u){
-  clear();profileOff();user=u;prefs={};$('account').close();$('avatar').hidden=!u
+  clear();section=0;profileOff();user=u;prefs={};$('account').close();$('avatar').hidden=!u
   if(!u)return
   paint()
-  profileOff=onSnapshot(doc(db,'profiles',u.uid),s=>{if(user===u){prefs=s.data()||{};paint()}},()=>{})
+  profileOff=onSnapshot(doc(db,'profiles',u.uid),s=>{if(user===u){prefs=s.data()||{};paint();refresh()}},()=>{})
  }
  async function role(p,registration){
   clear();staff=p;paint()
@@ -126,16 +129,29 @@ export function accounts(auth,db,logout){
    const draw=()=>{
     const active=online.filter(x=>x.at&&Date.now()-x.at.toMillis()<150000)
     const bar=$('presence');bar.replaceChildren()
-    for(const person of active.slice(0,4)){const item=document.createElement('span');item.textContent=Array.from(person.name||'管')[0];item.title=person.name;bar.append(item)}
+    $('list61').replaceChildren()
+    for(const person of active){
+     const row=document.createElement('p')
+     row.textContent=[person.name,person.role==='owner'?'超级管理员':person.role==='admin'?'管理员':'团队', ['项目管理','成员管理','相机与物流','漂流地图','Film Lab','费用分析','发布管理','冲扫分析','更新记录'][person.section],person.at.toDate().toLocaleTimeString()].filter(Boolean).join(' · ')
+     $('list61').append(row)
+     if(bar.children.length>=4)continue
+     const item=document.createElement('span'),initial=Array.from(person.name||'管')[0]
+     item.title=person.name;item.textContent=initial
+     if(/^(data:image\/jpeg;base64,|https:\/\/(?:[a-z0-9-]+\.)*googleusercontent\.com\/)/i.test(person.photo||'')){
+      const img=document.createElement('img');img.alt=initial;img.referrerPolicy='no-referrer'
+      img.onerror=()=>{item.textContent=initial};item.replaceChildren(img);img.src=person.photo
+     }
+     bar.append(item)
+    }
     if(active.length)bar.append(' '+active.length+' 人活跃')
     bar.setAttribute('aria-label','近期活跃：'+active.map(x=>x.name).join('、'))
     $('presence').title=active.map(x=>x.name).join('、')
    }
-   const beat=()=>{if(!document.hidden)setDoc(doc(db,'presence',u.uid),{name:name().slice(0,24),at:serverTimestamp()}).catch(()=>{});draw()}
+   const beat=()=>{if(id!==nonce)return;if(!document.hidden)setDoc(doc(db,'presence',u.uid),{name:name().slice(0,24),section,role:p.role,photo:(prefs.photo||u.photoURL||'').slice(0,47999),at:serverTimestamp()}).catch(()=>{});draw()}
    stops.push(onSnapshot(collection(db,'presence'),s=>{if(id===nonce){online=s.docs.map(d=>({...d.data(),id:d.id}));draw()}},()=>{}))
-   beat();const timer=setInterval(beat,60000);stops.push(()=>clearInterval(timer))
-   $('presence').onclick=()=>alert('最近约两分钟活跃：'+$('presence').title)
+   refresh=beat;beat();const timer=setInterval(beat,60000);stops.push(()=>clearInterval(timer))
+   $('presence').onclick=()=>{draw();$('online61').showModal()}
   }
  }
- return {begin,role,clear,lookup:uid=>online.find(r=>r.id===uid)?.name}
+ return {begin,role,clear,section:i=>{section=i},exclude:ids=>{excluded=new Set(ids);if(pending)renderRequests(pending)},lookup:uid=>online.find(r=>r.id===uid)?.name}
 }

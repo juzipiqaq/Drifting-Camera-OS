@@ -1,10 +1,10 @@
 {
   "name": "drift-cloud",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "",
   "scripts": {
     "build": "python3 workspace/scripts/build.py && esbuild src/client.js --bundle --minify --legal-comments=inline --outfile=public/app.js",
-    "test": "node tests/records.mjs && node tests/adapter.mjs && node tests/collab.mjs && node tests/sync.mjs && node tests/viewer-privacy.mjs && node tests/viewer-selection.mjs && node tests/features.mjs && node tests/release059.mjs && node tests/removal060.mjs"
+    "test": "node tests/records.mjs && node tests/adapter.mjs && node tests/collab.mjs && node tests/sync.mjs && node tests/viewer-privacy.mjs && node tests/viewer-selection.mjs && node tests/features.mjs && node tests/release059.mjs && node tests/removal060.mjs && node tests/release061.mjs"
   },
   "keywords": [],
   "author": "",

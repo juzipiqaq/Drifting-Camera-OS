@@ -19,6 +19,10 @@ service cloud.firestore {
      && d.name.size()<=24 && d.icon is string && d.icon.size()<=12 && d.active is bool && d.role in ['admin','viewer'];
    }
    allow create: if owner() && valid() && available(uid);
+   allow update: if owner() && uid!=request.auth.uid && available(uid)
+    && resource.data.role in ['admin','viewer']
+    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['removed','active'])
+    && request.resource.data.active==false && request.resource.data.removed==true;
    allow update: if owner() && resource.data.role != 'owner' && valid() && available(uid);
   }
   match /profiles/{uid}{
@@ -46,7 +50,7 @@ service cloud.firestore {
        && getAfter(/databases/$(database)/documents/roles/$(uid)).data.active==true))));
   }
   match /observerFeed/shared {
-   allow get: if request.auth != null && hasRole(['viewer']);
+   allow get: if owner() || (request.auth != null && hasRole(['viewer']));
    allow create,update: if editor() && (owner() || (head().at==request.time && head().uid==request.auth.uid))
     && request.resource.data.keys().hasOnly(['version','data']) && request.resource.data.version==head().version
     && request.resource.data.data is string && request.resource.data.data.toUtf8().size()<800000;
@@ -60,8 +64,12 @@ service cloud.firestore {
     && request.resource.data.manifest==get(/databases/$(database)/documents/workspaces/shared).data.manifest;
   }
   match /presence/{uid}{
+   allow delete: if owner() && uid!=request.auth.uid && getAfter(/databases/$(database)/documents/roles/$(uid)).data.active==false;
    allow read: if editor();
-   allow create,update: if editor() && uid==request.auth.uid && request.resource.data.keys().hasOnly(['name','at']) && request.resource.data.at==request.time && request.resource.data.name is string && request.resource.data.name.size()<=24;
+   allow create,update: if editor() && uid==request.auth.uid && request.resource.data.keys().hasOnly(['name','at','photo','role','section'])
+    && request.resource.data.get('photo','') is string && request.resource.data.get('photo','').size()<48000
+    && request.resource.data.get('section',0) is int && request.resource.data.get('section',0) in [0,1,2,3,4,5,6,7,8]
+    && (!('role' in request.resource.data) || request.resource.data.role==get(/databases/$(database)/documents/roles/$(uid)).data.role) && request.resource.data.at==request.time && request.resource.data.name is string && request.resource.data.name.size()<=24;
   }
   function head(){return getAfter(/databases/$(database)/documents/workspaces/shared).data;}
   function slot(v){return ['a','b','c','d','e'][v % 5];}

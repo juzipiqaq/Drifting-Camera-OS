@@ -51,7 +51,7 @@ export function board(el,projects){
   frame.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox')
   frame.referrerPolicy='no-referrer'
   frame.onload=()=>{frame.ready60=true;frame.send60?.()}
-  frame.src='/workspace.html?v=060#readonly'
+  frame.src='/workspace.html?v=061#readonly'
   host.replaceChildren(frame)
  }
  frame.send60=()=>frame.contentWindow?.postMessage({type:'view60',projects,dark:document.documentElement.classList.contains('night')},'*')

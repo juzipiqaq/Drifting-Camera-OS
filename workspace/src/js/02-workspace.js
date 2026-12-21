@@ -17,6 +17,7 @@ function go(i,focus=false) {if(view60&&![0,2,3,4,6,8].includes(i))return;onlySta
   render();
 }
 function render() {
+  cloudPort?.postMessage({section:page});
   for(const m of db.m)if(participated(m))m.everJoined=true;
   if (!project()) pid = db.p[0]?.id;
   $("nav").innerHTML = (view60?[0,2,3,4,6,8]:[0,1,2,3,4,6,5,7,8])
